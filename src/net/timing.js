@@ -5,6 +5,7 @@ export const netFill=()=>num('BM_FILL_SECONDS',35);   /* сколько хозя
 export const netNewbieExtra=()=>num('BM_NEWBIE_EXTRA',60); /* стол новичков: добавка ко времени хода в первом круге, пока читают правила */
 export const netBeatSec=()=>num('BM_BEAT_SECONDS',15);  /* как часто хозяин обновляет комнату (признак, что он жив) */
 export const netStaleSec=()=>num('BM_STALE_SECONDS',120); /* гость в ожидании: хозяин молчит дольше, комната закрыта (этап 23: было 45) */
+export const netStaleSit=()=>num('BM_SIT_SECONDS',45);    /* просьба сесть за стол: ведущий молчит дольше, стол считается закрытым */
 export const netLostSec=()=>num('BM_LOST_SECONDS',150);   /* гость в партии: ни снимков, ни сигналов дольше, партия завершена (этап 23: было 60) */
 /* Этап 24: перехват хоста. Гость в партии, не слыша хоста 25 с, пробует стать ведущим; очередь по месту: первый человек ждёт 25 с, второй 30 с, третий 35 с */
 export const netClaimSec=()=>num('BM_CLAIM_SECONDS',25);

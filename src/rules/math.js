@@ -10,7 +10,9 @@ export function cellInfo(i){const c=cells[i],r=S&&S.rot&&S.rot[i],b=c.b||c;retur
 export const cur=()=>S.ps[S.turn];export const alive=()=>S.ps.filter(p=>!p.out);
 export function value(i){return money(S.price[i]*10)}
 export function shareVal(p){return Object.entries(p.sh).reduce((s,[i,n])=>s+n*S.price[i],0)}
-export function worth(p){let w=p.cash+shareVal(p);for(const[i,o]of Object.entries(S.own))if(o.o===p.id)w+=(o.m?value(i)/2:value(i))+o.br*(G[cells[i].g].b||0);return Math.round(w)}
+/* капитал игрока p в состоянии st (стол, за который ещё не сели, показывается по его снимку) */
+export function worthIn(st,p){let w=p.cash+Object.entries(p.sh).reduce((s,[i,n])=>s+n*st.price[i],0);for(const[i,o]of Object.entries(st.own))if(o.o===p.id){const v=money(st.price[i]*10);w+=(o.m?v/2:v)+o.br*(G[cells[i].g].b||0)}return Math.round(w)}
+export const worth=p=>worthIn(S,p);
 export function brCount(p){return Object.values(S.own).filter(o=>o.o===p.id).reduce((s,o)=>s+o.br,0)}
 export function groupOwned(p,g){return cells.filter(c=>c.g===g).every(c=>S.own[c.i]&&S.own[c.i].o===p.id)}
 export function factor(i){return Math.min(2.5,Math.max(.5,S.price[i]/S.ipo[i]))}

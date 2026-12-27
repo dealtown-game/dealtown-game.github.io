@@ -19,13 +19,13 @@ const OUT=path.join(__dirname,'..','shots','blitz');fs.mkdirSync(OUT,{recursive:
 
  /* открытые комнаты: кнопка, метка, раздельный поиск, партия */
  {const w=await world({BM_FILL_SECONDS:40});const A=await w.open(),B=await w.open(),C=await w.open();
-  ok(await A.isVisible('#blitz')&&/Блиц, около 5 минут/.test(await A.textContent('#blitz')),'на главном экране кнопка «Блиц, около 5 минут»');
+  ok(await A.isVisible('#blitz')&&/Блиц, 5 минут/.test(await A.textContent('#blitz')),'на главном экране кнопка «Блиц, 5 минут»');
   const h=async s=>(await A.$eval(s,e=>e.getBoundingClientRect().height));ok(await h('#blitz')<await h('#netQuick'),'она не такая крупная, как «Быстрый старт»');
   await A.screenshot({path:OUT+'/home.png'});
   await press(A,'#blitz','Алиса');ok(await waitT(A,'NET.on&&NET.host&&NET.pub&&NET.seats.rounds===-1'),'создана публичная комната Блица');
   const code=await T(A,'NET.code');
-  const D=await w.open();await D.evaluate(()=>{const y=document.getElementById('netBack');if(y&&!document.getElementById('netov').hidden)y.click()});await D.click('#netBtn');await D.click('#netOpenRooms');await D.waitForSelector('#netRooms .nr');
-  ok(/Блиц/.test(await D.textContent('#netRooms .nr'))&&!!await D.$('#netRooms .bz'),'в списке открытых комнат метка «Блиц»');await D.screenshot({path:OUT+'/list.png'});
+  const D=await w.open();await D.evaluate(()=>{const y=document.getElementById('netBack');if(y&&!document.getElementById('netov').hidden)y.click()});await D.click('#tablesBtn');await D.waitForSelector('.tb');
+  ok(/Блиц/.test(await D.textContent('.tb'))&&!!await D.$('.tb .bz'),'в списке открытых комнат метка «Блиц»');await D.screenshot({path:OUT+'/list.png'});
   await press(B,'#netQuick','Боря');ok(await waitT(B,'NET.on&&NET.host&&NET.seats.rounds!==-1'),'обычный быстрый старт не сажает в комнату Блица, а создаёт свою',await T(B,'[NET.code,NET.host]'));
   await press(C,'#blitz','Вика');ok(await waitT(C,'NET.on&&!NET.host&&NET.code==="'+code+'"&&NET.seats.list.filter(Boolean).length===2'),'кнопка Блица находит комнату Блица');
   await A.click('#netStart');ok(await waitT(A,'!!S&&S.blitz&&S.ps.length===4')&&await waitT(C,'!!S&&S.blitz&&NET.me!==null'),'партия Блица началась у хоста и гостя');

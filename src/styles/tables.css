@@ -1,0 +1,23 @@
+/* Первый экран: сеть на виду. Экран «Посмотреть столы» */
+.home #tablesBtn#tablesBtn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin:0 0 8px;min-height:clamp(48px,7.4vh,72px);padding:4px 14px;color:#f8ecc6;font-size:clamp(20px,2.9vh,27px);line-height:1.1;background:linear-gradient(#1f7250,#0d3f2b);border:2px solid #c9a45c;border-radius:8px;box-shadow:0 0 0 2px #2a1708,inset 0 0 0 1px #0006,0 4px 8px #0009;text-shadow:0 1px 2px #000a}
+.home #tablesBtn#tablesBtn[hidden]{display:none}
+.home #tablesBtn:hover{filter:brightness(1.12)}
+.home #tablesBtn b{font-weight:700}
+.home #tablesBtn small{font-size:13px;font-weight:600;color:#ffe9ae;white-space:nowrap}
+.home #tablesBtn small[hidden]{display:none}
+.home .hnet.hnet{margin:0 0 8px}.home .hbots.hbots{margin-top:0}
+.home.qs .hgrid .hnet.hnet button,.home.qs .hgrid .hnet #blitz,.home.qs .hgrid .hbots.hbots button{flex:1 1 40%;width:auto;margin:0;height:auto;min-height:clamp(42px,5.4vh,56px);padding:4px 8px;font-size:clamp(14px,1.9vh,17px)}
+/* незаконченная партия: узкая строка, а не кнопка в общем ряду */
+body .home .hgrid #resume#resume.resume{display:block;width:100%;min-height:36px;margin:0 0 8px;padding:5px 12px;font-size:13.5px;font-weight:600;color:#f4e3b4;background:rgba(0,0,0,.28);border:1px dashed #b08a42;box-shadow:none;text-align:center}
+body .home .hgrid #resume#resume.resume[hidden]{display:none}
+@media(min-width:769px) and (max-height:780px){.home #tablesBtn#tablesBtn{min-height:44px;font-size:20px;margin-bottom:6px}.home .hnet.hnet{margin-bottom:6px}body .home .hgrid #resume#resume.resume{min-height:32px;margin-bottom:6px;padding:2px 10px}}
+@media(max-width:768px){.home.qs .hgrid .hbots.hbots button{flex:1 1 28%;padding:4px 5px;font-size:14px;line-height:1.15}.home.qs .hbots #quick small{display:none}.home.qs .hgrid .hnet.hnet button,.home.qs .hgrid .hnet #blitz{font-size:15px;min-height:44px}.home #tablesBtn#tablesBtn{min-height:50px;font-size:19px;margin-bottom:6px}.home .hnet.hnet{margin-bottom:6px}body .home .hgrid #resume#resume.resume{min-height:44px;font-size:13px;margin-bottom:6px}}
+#tables{margin:8px 0 12px}
+.tb{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.tb:last-child{border-bottom:1px solid var(--line)}
+.tbf{flex:none;display:flex}.tbf .face,.tbf img{width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid #c9a45c;background:#0f4a33}.tbf>*+*{margin-left:-16px}
+.tbt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;line-height:1.25}.tbt b{font-size:15px;overflow-wrap:anywhere}.tbt small{font-size:12.5px;color:var(--soft)}
+.tbt .bz{font-style:normal;padding:0 6px;border:1px solid var(--gold);border-radius:6px;color:var(--gold);font-size:11px}
+#netbody .tb button.gold{flex:none;width:auto;margin:0;min-height:44px;padding:6px 16px}
+.tb0{padding:14px 0;text-align:center}.tb0 b{font-size:17px}
+#netbody #tablesOwn,#netbody #netRet{width:100%;margin-top:8px}

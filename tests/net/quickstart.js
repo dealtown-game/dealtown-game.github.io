@@ -22,7 +22,7 @@ const VETERAN=[{id:'old',fin:true,rounds:8}];
 
  /* (а) главный экран: «Быстрый старт» крупнее всех кнопок */
  for(const[name,vp]of[['desktop',{width:1300,height:950}],['laptop',{width:1280,height:720}],['wide',{width:1920,height:1080}],['short',{width:1366,height:650}],['phone',{width:390,height:844}]]){const w=await world({},vp);const p=await w.open();
-  ok(await p.evaluate(()=>{const e=document.getElementById('netQuick');return!e.hidden&&e.textContent.trim()==='Быстрый старт'}),name+': есть кнопка «Быстрый старт»');
+  ok(await p.evaluate(()=>{const e=document.getElementById('netQuick');return!e.hidden&&e.textContent.trim()==='Играть по сети'}),name+': есть кнопка «Играть по сети»');
   const q=await size(p,'netQuick'),others=await p.evaluate(()=>[...document.querySelectorAll('#setup button')].filter(e=>e.id!=='netQuick'&&e.getClientRects().length&&!e.closest('.htbl')&&!e.closest('details:not([open])')/* свёрнутое «Ещё» не видно */).map(e=>{const r=e.getBoundingClientRect();return{id:e.id||e.className,a:r.width*r.height,h:r.height}}));
   const big=others.filter(o=>o.a>=q.a||o.h>=q.h&&!/^hl/.test(o.id));ok(big.length===0,name+': она крупнее остальных кнопок',[q,big]);
   ok(q.top>=0&&q.bottom<=vp.height,name+': видна без прокрутки',q);
@@ -78,9 +78,9 @@ const VETERAN=[{id:'old',fin:true,rounds:8}];
 
  /* (д) функций lobby2.sql нет: список комнат скрыт, ничего не падает */
  {const w=await world({fill:30});const A=await w.open();
-  await T(A,'(()=>{const t=netTransport();t.listPublicRooms=async()=>null;t.onlinePlayers=async()=>null})()');
-  await A.click('#netBtn');await A.click('#netOpenRooms');await A.waitForTimeout(800);
-  ok(await A.evaluate(()=>!!document.getElementById('netRooms')&&document.getElementById('netRooms').hidden&&document.getElementById('onl').hidden),'список комнат и «Сейчас играют» скрыты');
+  await T(A,'(()=>{const t=netTransport();t.listPublicRooms=async()=>null;t.listTables=async()=>null;t.onlinePlayers=async()=>null})()');
+  await A.click('#tablesBtn');await A.waitForTimeout(800);
+  ok(await A.evaluate(()=>/Онлайн сейчас недоступен/.test(document.getElementById('tables').innerText)&&document.getElementById('onl').hidden),'список комнат и «Сейчас играют» скрыты');
   ok(await A.evaluate(()=>document.getElementById('netErr').textContent===''),'сообщения об ошибке нет');
   await A.click('#netBack');await A.click('#netQuick');ok(await waitT(A,'NET.on&&NET.host&&NET.pub'),'быстрый старт без этих функций работает');await w.ctx.close()}
 
