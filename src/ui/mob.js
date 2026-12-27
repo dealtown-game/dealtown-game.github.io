@@ -44,7 +44,7 @@ export function cellCard(p,ahead){const i=seen(p),view=i!==p.pos,c=cells[i],o=S.
 
 /* что показывать в середине поля: кубики, пока бросают и идут, иначе карточка клетки */
 function centre(){if(!S||!PT.matches)return;const b=$('board');if(!b)return;
- const view=UI.mobSel!==null&&UI.mobSel!==undefined&&UI.mobSel!==cur().pos,dice=!view&&(cam.on||UI.rolling||fxBusy()||S.phase==='roll'||!!S.over);
+ const view=UI.mobSel!==null&&UI.mobSel!==undefined&&UI.mobSel!==cur().pos,dice=!view&&(cam.on||UI.rolling||fxBusy()||S.phase==='roll'||!!S.over||!!b.querySelector('#ccard>.mc-roll'));/* .mc-roll без броска бывает, когда ход пропущен: карточки ещё нет, остаются кубики */
  b.classList.toggle('mc-dice',dice);b.classList.toggle('mc-wait',dice&&S.phase!=='roll'||UI.rolling);if(!cam.on&&Object.keys(FX.run).length)camGo()}
 if(typeof document!=='undefined')setInterval(centre,120);
 

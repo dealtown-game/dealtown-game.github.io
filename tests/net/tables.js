@@ -53,7 +53,7 @@ let bad=0;const ok=(c,m,x)=>{console.log((c?'ОК ':'СБОЙ ')+m+(c?'':' '+JSO
 
  for(const [W,H] of [[1920,1080],[1280,720],[390,844],[360,740]])for(const save of [0,1]){const w=await world({width:W,height:H}),A=await w.open();
   if(save){await T(A,"document.getElementById('go').click();0");await wait(A,'!!S');await A.click('#homeBtn');await A.click('#askYes');await A.waitForSelector('#resume')}
-  const m=await A.evaluate(()=>{const s=document.querySelector('.sdlg'),v=['resume','netQuick','tablesBtn','netBtn','blitz','go','quick'].map(i=>document.getElementById(i)).filter(e=>!e.hidden).map(e=>[e.id,e.getBoundingClientRect(),e.scrollWidth>e.clientWidth+1]);
+  const m=await A.evaluate(()=>{const s=document.querySelector('.sdlg'),v=['resume','netQuick','tablesBtn','netBtn','go']/* блиц и быстрая партия лежат в «Меню» */.map(i=>document.getElementById(i)).filter(e=>!e.hidden).map(e=>[e.id,e.getBoundingClientRect(),e.scrollWidth>e.clientWidth+1]);
    return{scroll:s.scrollHeight-s.clientHeight,doc:document.documentElement.scrollHeight-innerHeight,cut:v.filter(x=>x[2]).map(x=>x[0]),low:v.filter(x=>x[1].bottom>innerHeight).map(x=>x[0]),over:v.filter((x,i)=>i&&x[1].top<v[i-1][1].top-1).map(x=>x[0])}});
   ok(!m.cut.length&&!m.over.length&&!m.low.length,W+'x'+H+(save?' с незаконченной партией':'')+': кнопки целиком на первом экране',m);await A.screenshot({path:OUT+'/home-'+W+(save?'-save':'')+'.png'});
   if(!save){await A.click('#tablesBtn');await A.waitForSelector('.tb0')}await w.ctx.close()}

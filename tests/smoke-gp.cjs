@@ -21,7 +21,7 @@ srv.listen(0,async()=>{const url='http://localhost:'+srv.address().port+'/';cons
  {const p=await open({cfg:{readyMs:150},fields:{}});await menu(p);const l=await log(p);
   ok(l.indexOf('init')<l.indexOf('player.ready')&&l.indexOf('player.ready')<l.indexOf('player.get:bm')&&l.indexOf('player.get:bm')<l.indexOf('gameStart'),'порядок: init, player.ready, загрузка «bm», gameStart',l);
   ok(l.includes('menuReady:true'),'gameStart вызван, когда меню уже нарисовано (кнопка «Играть» готова)');ok(count(l,'gameStart')===1,'gameStart один раз');
-  ok(await p.evaluate(()=>/Играть/.test(document.getElementById('go').innerText))&&p.errs.length===0,'меню по-русски, ошибок консоли нет',p.errs);await p.ctx.close()}
+  ok(await p.evaluate(()=>/Против ботов/.test(document.getElementById('go').innerText))&&p.errs.length===0,'меню по-русски, ошибок консоли нет',p.errs);await p.ctx.close()}
 
  /* 2. gameplayStart/Stop и звук/пауза */
  {const p=await open({});await menu(p);ok(count(await log(p),'gameplayStart')===0,'в меню gameplayStart нет');
@@ -84,7 +84,7 @@ srv.listen(0,async()=>{const url='http://localhost:'+srv.address().port+'/';cons
   raw=await p.evaluate(()=>window.__gp.fields.bm);ok((await log(p)).filter(x=>x==='player.sync').length>sets0&&JSON.parse(raw).d['bm-name']==='Новое','при скрытии вкладки запись уходит сразу',raw);await p.ctx.close()}
 
  /* 6. язык и SDK без ответа */
- {const p=await open({language:'en'});await menu(p);ok(await p.evaluate(()=>/Играть/.test(document.getElementById('go').innerText)&&/Быстрая партия/.test(document.body.innerText)),'язык платформы en: интерфейс по-русски');await p.ctx.close()}
+ {const p=await open({language:'en'});await menu(p);ok(await p.evaluate(()=>/Против ботов/.test(document.getElementById('go').innerText)&&/Быстрая партия/.test(document.getElementById('quick').textContent)),'язык платформы en: интерфейс по-русски');await p.ctx.close()}
  {const t0=Date.now();const p=await open('none');await p.waitForFunction(()=>typeof window.__t==='function',null,{timeout:15000});const dt=Date.now()-t0;ok(dt<9000,'SDK не отвечает: игра открылась после таймаута ('+dt+' мс)');
   await p.evaluate(()=>document.getElementById('quick').click());await p.waitForTimeout(1500);ok(await T(p,'!!S&&S.ps.length===3'),'без SDK партия запускается, реклама не мешает');
   await T(p,'endGame()');await p.waitForTimeout(600);ok(!await p.$('#dblBtn')&&!await p.evaluate(()=>!!document.getElementById('adov')&&!document.getElementById('adov').hidden),'без SDK кнопки награды и экрана рекламы нет');
@@ -104,5 +104,5 @@ srv.listen(0,async()=>{const url='http://localhost:'+srv.address().port+'/';cons
   ok(await p.evaluate(()=>{const b=document.getElementById('noAdsEnd');return !!b&&b.getBoundingClientRect().width>0&&b.getBoundingClientRect().bottom<=innerHeight}),'конец партии '+w+'x'+h+': строка «Убрать рекламу» видна');
   await p.screenshot({path:path.join(OUT,'end-noads-'+w+'x'+h+'.png')});
   await p.click('#noAdsEnd');await p.waitForTimeout(500);ok(await p.evaluate(()=>!document.getElementById('noAdsEnd')&&/Реклама отключена/.test(document.getElementById('rwAds').innerText)),'после покупки на экране конца «Реклама отключена»');ok(p.errs.length===0,'консоль без ошибок',p.errs);await p.ctx.close()}
- {const p=await open({language:'xx'});await menu(p);ok(await p.evaluate(()=>/Играть/.test(document.getElementById('go').innerText)&&!/undefined/.test(document.body.innerText)),'незнакомый язык: русский интерфейс без пустых строк');await p.ctx.close()}
+ {const p=await open({language:'xx'});await menu(p);ok(await p.evaluate(()=>/Против ботов/.test(document.getElementById('go').innerText)&&!/undefined/.test(document.body.innerText)),'незнакомый язык: русский интерфейс без пустых строк');await p.ctx.close()}
  await b.close();srv.close();console.log(bad?'ПРОВАЛ: '+bad:'smoke-gp пройден');process.exit(bad?1:0)});

@@ -5,8 +5,9 @@ const ROOT=path.join(__dirname,'..'),DIST='dist-test';const OUT=path.join(__dirn
 const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.woff2':'font/woff2'};
 const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]);if(u==='/')u='/index.html';const f=path.join(ROOT,DIST,u);if(!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':MIME[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r)});
 srv.listen(0,async()=>{const url='http://localhost:'+srv.address().port+'/';const b=await chromium.launch({channel:'msedge'});let bad=0;const ok=(c,t,x)=>{console.log((c?'ОК ':'СБОЙ ')+t+(c?'':' '+JSON.stringify(x)));if(!c)bad++};
- for(const [w,h] of [[1280,720],[1920,1080],[390,844],[360,740]]){const c=await b.newContext({viewport:{width:w,height:h}});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto(url);await p.waitForSelector('#quick');
+ for(const [w,h] of [[1280,720],[1920,1080],[390,844],[360,740]]){const c=await b.newContext({viewport:{width:w,height:h}});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto(url);await p.waitForSelector('#quick',{state:'attached'});
   await p.evaluate(()=>document.getElementById('quick').click());await p.waitForTimeout(1500);
+  if(w<=700){await p.click('#mnav [data-tab="menu"]');await p.waitForTimeout(200)}/* на телефоне «Звук» и «Темп» во вкладке «Меню» */
   const r=await p.evaluate(()=>{const R=id=>{const e=document.getElementById(id);if(!e)return null;const q=e.getBoundingClientRect();return{l:q.left,r:q.right,t:q.top,b:q.bottom,w:q.width,h:q.height,vis:q.width>0&&q.height>0}};return{box:R('gamebox'),opt:R('optBtn'),snd:R('sndBtn'),pace:R('paceBtn'),iw:innerWidth,ih:innerHeight,sw:document.documentElement.scrollWidth,sh:document.documentElement.scrollHeight}});
   ok(r.pace&&r.pace.vis&&r.snd&&r.snd.vis,w+'x'+h+' кнопки «Звук» и «Темп» видны');
   if(w>700){ok(r.pace.l>=r.box.l&&r.pace.r<=r.box.r&&r.pace.b<=r.box.b+0.5,w+'x'+h+' «Темп» внутри рамки блока',[r.pace,r.box]);

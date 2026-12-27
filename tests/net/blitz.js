@@ -1,5 +1,6 @@
 // Режим «Блиц»: комната из кнопки «Блиц 15 минут», метка в списке, быстрый поиск не смешивает режимы, партия идёт, таймер
 // в сети и на одном устройстве. LocalTransport. node net/blitz.js (из папки tests)
+const menuClick=require('../menu.cjs');
 const {chromium}=require('playwright-core');const fs=require('fs'),path=require('path'),http=require('http');
 const ROOT=path.join(__dirname,'..','..'),DIST='dist-test';
 const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.svg':'image/svg+xml'};
@@ -15,12 +16,11 @@ const OUT=path.join(__dirname,'..','shots','blitz');fs.mkdirSync(OUT,{recursive:
    await p.goto(srv.url+q);await p.waitForFunction(()=>typeof window.__t==='function');return p};
   return{ctx,open}};
  const waitT=async(p,js,ms=20000)=>{try{await p.waitForFunction(x=>{try{return !!window.__t(x)}catch(e){return false}},js,{timeout:ms});return true}catch(e){return false}};
- const press=async(p,sel,name)=>{await p.waitForTimeout(700);if(await p.evaluate(()=>!document.getElementById('netov').hidden&&!!document.getElementById('netYes')))await p.click('#netBack');await p.evaluate(n=>localStorage.setItem('bm-name',n),name);await p.click(sel)};
+ const press=async(p,sel,name)=>{await p.waitForTimeout(700);if(await p.evaluate(()=>!document.getElementById('netov').hidden&&!!document.getElementById('netYes')))await p.click('#netBack');await p.evaluate(n=>localStorage.setItem('bm-name',n),name);await menuClick(p,sel)};
 
  /* открытые комнаты: кнопка, метка, раздельный поиск, партия */
  {const w=await world({BM_FILL_SECONDS:40});const A=await w.open(),B=await w.open(),C=await w.open();
-  ok(await A.isVisible('#blitz')&&/Блиц, 5 минут/.test(await A.textContent('#blitz')),'на главном экране кнопка «Блиц, 5 минут»');
-  const h=async s=>(await A.$eval(s,e=>e.getBoundingClientRect().height));ok(await h('#blitz')<await h('#netQuick'),'она не такая крупная, как «Быстрый старт»');
+  ok(!await A.isVisible('#blitz')&&/Блиц, 5 минут/.test(await A.textContent('#blitz')),'«Блиц, 5 минут» лежит в меню главного экрана');
   await A.screenshot({path:OUT+'/home.png'});
   await press(A,'#blitz','Алиса');ok(await waitT(A,'NET.on&&NET.host&&NET.pub&&NET.seats.rounds===-1'),'создана публичная комната Блица');
   const code=await T(A,'NET.code');

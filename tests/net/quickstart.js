@@ -22,7 +22,7 @@ const VETERAN=[{id:'old',fin:true,rounds:8}];
 
  /* (а) главный экран: «Быстрый старт» крупнее всех кнопок */
  for(const[name,vp]of[['desktop',{width:1300,height:950}],['laptop',{width:1280,height:720}],['wide',{width:1920,height:1080}],['short',{width:1366,height:650}],['phone',{width:390,height:844}]]){const w=await world({},vp);const p=await w.open();
-  ok(await p.evaluate(()=>{const e=document.getElementById('netQuick');return!e.hidden&&e.textContent.trim()==='Играть по сети'}),name+': есть кнопка «Играть по сети»');
+  ok(await p.evaluate(()=>{const e=document.getElementById('netQuick');return!e.hidden&&/^Играть ?по сети/.test(e.textContent.trim())}),name+': есть кнопка «Играть по сети»');
   const q=await size(p,'netQuick'),others=await p.evaluate(()=>[...document.querySelectorAll('#setup button')].filter(e=>e.id!=='netQuick'&&e.getClientRects().length&&!e.closest('.htbl')&&!e.closest('details:not([open])')/* свёрнутое «Ещё» не видно */).map(e=>{const r=e.getBoundingClientRect();return{id:e.id||e.className,a:r.width*r.height,h:r.height}}));
   const big=others.filter(o=>o.a>=q.a||o.h>=q.h&&!/^hl/.test(o.id));ok(big.length===0,name+': она крупнее остальных кнопок',[q,big]);
   ok(q.top>=0&&q.bottom<=vp.height,name+': видна без прокрутки',q);
