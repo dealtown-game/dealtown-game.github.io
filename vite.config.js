@@ -33,6 +33,8 @@ const platformPlugin = {
     handler(html) {
       const face = FONTS.map(([f, r]) => `@font-face{font-family:'Manrope';font-style:normal;font-weight:400 800;font-display:swap;src:url(./fonts/${f}) format('woff2');unicode-range:${r}}`).join('');
       return html
+        // адрес нашего сайта, описание для поиска и превью площадке не нужны
+        .replace(/<!--seo[\s\S]*?<!--\/seo-->/, '<title>Dealtown</title>')
         // вход площадки: SDK GamePush, сохранение, затем main.js (src/entry-platform.js)
         .replace('src="/src/main.js"', 'src="/src/entry-platform.js"')
         .replace(/<link rel="preconnect"[^>]*>/g, '')
@@ -47,6 +49,8 @@ const platformPlugin = {
   closeBundle() {
     // config.js из корня не нужен: адрес и публичный ключ вписаны в index.html из окружения
     for (const f of ['config.js', 'config.test.js']) rmSync(outDir + '/' + f, { force: true });
+    // файлы для поисковиков относятся только к нашему сайту
+    for (const f of ['robots.txt', 'sitemap.xml']) rmSync(outDir + '/' + f, { force: true });
     // админка живёт только на нашем сайте
     rmSync(outDir + '/admin', { recursive: true, force: true });
   }

@@ -1,0 +1,5 @@
+User-agent: *
+Disallow:
+Clean-param: utm_source&utm_medium&utm_campaign&room&nostat&sb /
+
+Sitemap: https://dealtown-game.github.io/sitemap.xml
