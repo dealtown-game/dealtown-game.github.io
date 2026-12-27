@@ -7,6 +7,8 @@ import {RENT_CAP} from '../data/events.js';
 export const LS=matchMedia('(orientation:landscape) and (max-height:520px)'),MQ=matchMedia('(max-width:600px), (orientation:portrait) and (max-width:700px), (orientation:landscape) and (max-height:520px)'),TP=matchMedia('(orientation:portrait) and (max-width:700px)');
 /* телефон горизонтально: лента занимает место квадратного поля */
 export const TL=matchMedia('(orientation:landscape) and (max-height:500px) and (max-width:999.98px) and (pointer:coarse)');
+/* телефон вертикально: свой интерфейс (ui/mob.js, styles/mobile.css) */
+export const PT=matchMedia('(orientation:portrait) and (max-width:700px),(max-width:600px) and (min-height:520.02px)');
 /* уменьшенная анимация по настройке системы */
 export const STILL=matchMedia('(prefers-reduced-motion:reduce)');
 export const myTurn=()=>{const p=cur();return!p.bot&&(!NET.on||p.id===NET.me)};

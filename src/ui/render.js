@@ -14,7 +14,8 @@ import {G} from '../data/board.js';
 import {TITLES} from '../data/game.js';
 import {cells,OWN,SHORT,SHORT_EV} from '../data/cells.js';
 import {$,esc} from './dom.js';
-import {MQ,myTurn,rentOfSafe} from './common.js';
+import {MQ,PT,myTurn,rentOfSafe} from './common.js';
+import {feedHtml,tabMarks} from './mob.js';
 import {rowOf,shade,side} from './board.js';
 import {lift} from './buildings.js';
 import {setDie} from './dice.js';
@@ -43,6 +44,7 @@ export function render(){const p=cur(),me=myTurn();hooks.saveGame();fxCollect();
   
   const ln=$('l'+c.i);if(ln){if(o){ln.className='lane own ls-'+side(c.i)+(side(c.i)==='l'||side(c.i)==='r'?' v':'')+(o.m?' mg':'');ln.style.background=S.ps[o.o].col;ln.style.setProperty('--oc',S.ps[o.o].col);ln.style.setProperty('--sc',g?g.c:'');ln.title=S.ps[o.o].name+(o.br?', домов: '+o.br:'');/* портрет владельца в полоске: сразу видно, чья клетка */ln.classList.toggle('hs',!!o.br);const f=MQ.matches?'':'<i class="of">'+facePic(avatarNo(S.ps[o.o]))+'</i>';if(ln._f!==f||(f&&!ln.firstChild)){ln._f=f;ln.innerHTML=f}}else{ln._f='';ln.className='lane ls-'+side(c.i)+(side(c.i)==='l'||side(c.i)==='r'?' v':'')+(['news','case','tax'].includes(c.t)?' sp sp-'+c.t:'');ln.style.background='';ln.style.setProperty('--oc','');ln.style.setProperty('--sc',g?g.c:'');ln.innerHTML='';ln.title=''}}
   {const ab=hooks.abbr(c),ic=CORNER[c.t]?'':hooks.iconSvg(c.t);if(ic)h+=`<span class="ab ic">${ic}</span>`;else if(ab)h+=`<span class="ab">${esc(ab)}</span>`}
+  if(o&&o.br)h+=`<i class="hb">${o.br===5?'О':o.br}</i>`;/* число домов, видно только на телефоне */
   if(o)h+=`<i class="od" style="background:${S.ps[o.o].col}"></i>`;
   {const el=$('c'+c.i);if(el._h!==h){el._h=h;el.innerHTML=h}el.style.setProperty('--z',rowOf(c.i));el.style.setProperty('--up',lift(c.i));el.classList.toggle('owned',!!o);if(o){el.style.setProperty('--edge',shade(S.ps[o.o].col,-.2));el.style.setProperty('--oc',S.ps[o.o].col)}else{el.style.removeProperty('--edge');el.style.removeProperty('--oc')}}$('c'+c.i).classList.toggle('mg',!!(o&&o.m));$('c'+c.i).classList.toggle('tgt',S.phase==='tele'&&me&&teleTargets(p).includes(c.i));$('c'+c.i).title=CORNER[c.t]?CORNER[c.t].n+'. '+CORNER[c.t].r:c.n.replace('­','')+(c.g?'. Цена '+fmt(o?value(c.i):buyCost(c.i))+', аренда '+(o&&o.m?'не берётся (залог)':fmt(hooks.rentFree(c.i,p))+(c.t==='ut'?' при сумме кубиков 7':'')):'')+(c.rv?' — в жизни '+c.rv:'')}
  if(!UI.rolling)S.dice.forEach((v,k)=>setDie(k,v));
@@ -61,6 +63,11 @@ export function render(){const p=cur(),me=myTurn();hooks.saveGame();fxCollect();
  else if(S.phase==='roll'){a='<button class="gold" data-a="roll">Бросить 2 кубика</button>'+(p.jail?'':'<button class="alt" data-a="roll1">Бросить 1 кубик</button>');hint.push('Один кубик: ходите на 1–6 клеток, чтобы точнее попасть в нужную компанию или обойти дорогую чужую. Два кубика: 2–12 клеток.');if(p.jail){a+=`<button class="alt" data-a="bail">Заплатить ${fmt(50)}</button>`;if(p.free)a+='<button class="alt" data-a="card">Карточка выхода</button>'}}
  else if(S.phase==='take'){const i=S.offer,ow=S.ps[S.own[i].o];a=`<button class="gold" data-a="take">Предложить выкуп: ${esc(cells[i].n.replace('\u00ad',''))} у ${esc(ow.name)} за ${fmt(S.tk)}</button><button class="alt" data-a="notake">Не надо</button>`}
  else{a='<button class="gold" data-a="end">Завершить ход</button>';/* 9у: подсказка про дома только если есть полная отрасль */if(Object.keys(G).some(g=>/^gd/.test(g)&&groupOwned(p,g)))hint.push('У вас вся отрасль одного цвета: стройте дома в блоке «Компании игрока» (за ход один дом на отрасль). Потом завершите ход.')}
+ if(PT.matches){/* телефон: короткие подписи крупно, на чужом ходу вместо пустого места последние события */
+  if(S.phase==='buy'&&!p.bot&&!(w&&w[0])){const cost=buyCost(S.offer),lack=cost>p.cash;a=(lack?`<button class="gold" data-gotab="firms">Не хватает ${fmt(cost-p.cash)}: заложить</button>`:`<button class="gold" data-a="buy">Купить за ${fmt(cost)}</button>`)+'<button class="alt" data-a="skip">Отказаться, пойдёт на аукцион</button>'}
+  else if(S.phase==='take'&&!p.bot&&!(w&&w[0]))a=`<button class="gold" data-a="take">Выкупить за ${fmt(S.tk)}</button><button class="alt" data-a="notake">Не надо</button>`;
+  else if(!a)a=feedHtml();
+  tabMarks(p)}
  $('acts').innerHTML=a;$('hint').textContent=hint.join(' ');
  if(S.phase==='buy'&&!p.bot&&buyCost(S.offer)>p.cash&&DESK.matches){const t='Не хватает '+fmt(buyCost(S.offer)-p.cash)+'. Заложите компании слева, и «Купить» заработает.';$('hint').textContent=t;if(getComputedStyle($('hint')).display==='none')$('msg').textContent=t}
  hooks.netActs(p);teleSync();rotShow();gameBox();

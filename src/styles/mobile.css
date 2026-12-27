@@ -1,0 +1,182 @@
+/* Телефон вертикально (28.12): весь интерфейс партии на одном экране без прокрутки.
+   Сверху вниз: игроки с деньгами, поле во всю ширину с карточкой клетки внутри, кнопки хода, вкладки.
+   Разметка: src/ui/mob.js. Компьютер и телефон боком эти правила не трогают. */
+#mnav svg,.board .c .hb,#gamebox .mset{display:none}
+.home #instBtn:not([hidden]){display:block}
+@media (orientation:landscape) and (max-height:520px),(min-width:700.02px){#mnav [data-tab=menu]{display:none}}
+@media (orientation:portrait) and (max-width:700px),(max-width:600px) and (min-height:520.02px){
+ :root{--navh:58px;--psh:64px;--dkh:146px;--sab:env(safe-area-inset-bottom,0px);--sat:env(safe-area-inset-top,0px)}
+ body:not(:empty) .wrap{--bw:min(100vw,calc(100dvh - var(--navh) - var(--psh) - var(--dkh) - 12px - var(--sab) - var(--sat)));min-height:0;height:100dvh;gap:0;padding:var(--sat) 0 0;overflow:hidden}
+
+ /* игроки */
+ body:not(:empty) .wrap #psum#psum{display:flex;order:-1;flex:none;height:var(--psh);margin:6px 6px 6px;gap:5px;box-sizing:border-box}
+ #psum#psum .pc.pc{flex:1 1 0;min-width:0;min-height:0;height:100%;box-sizing:border-box;display:grid;grid-template:auto auto 1fr/34px minmax(0,1fr);gap:0 6px;align-content:center;padding:4px 6px;border-radius:9px;border:1px solid #6b4c28;background:linear-gradient(#3b2412,#26150a)}
+ #psum#psum .pc.cur{border:2px solid #e2c27a;padding:3px 5px;background:linear-gradient(#1c6a4a,#0e3d2a)}
+ #psum#psum .pc .ava{grid-row:1/4;align-self:center;--s:34px!important}
+ #psum#psum .pc>span:not(.ava){font-size:13px;line-height:16px;font-weight:600;color:#e6d5ac}
+ #psum#psum .pc>b{grid-column:2;font-size:15px;line-height:19px;color:#fff3d0;letter-spacing:-.01em}
+ #psum#psum .pc small{grid-column:2;display:block;font-size:12px;line-height:15px;color:#c9b88f;overflow:hidden;text-overflow:ellipsis}
+ #psum#psum .pc small em.ttl,#psum#psum .pc:not(.short) small em:nth-child(2):not(:only-child){display:none}
+ #psum#psum .pc.cur small{color:#dfe9d6}
+ #psum#psum .pc.short{background:linear-gradient(#8a4a12,#5d2f0a);border-color:#ffd58a}
+ #psum#psum .pc.short>b,#psum#psum .pc.short>span,#psum#psum .pc.short small{color:#ffeccb}
+ #psum#psum .pc.short small em:first-child{display:none}
+ #psum#psum .pc.short small em:last-child::before{content:'мало: '}
+ #psum#psum:has(.pc:nth-child(4)) .pc{grid-template:auto auto auto/22px minmax(0,1fr);gap:0 4px}
+ #psum#psum:has(.pc:nth-child(4)) .pc .ava{grid-row:1;--s:22px!important}
+ #psum#psum:has(.pc:nth-child(4)) .pc>span:not(.ava){font-size:12px}
+ #psum#psum:has(.pc:nth-child(4)) .pc>b,#psum#psum:has(.pc:nth-child(4)) .pc small{grid-column:1/-1}
+ #psum#psum:has(.pc:nth-child(4)) .pc>b{font-size:14px}
+ #psum .pc .bb{display:none}
+
+ /* поле */
+ body:not(:empty) .wrap .board{flex:none;margin:0 auto}
+ .c.corner.corner b{display:none!important}
+ :root[data-lite] body .board .c.corner .cic.cic{inset:0;width:auto;height:auto;margin:3px;top:0;bottom:0}
+ .board .c .hb{display:grid;place-items:center;position:absolute;z-index:3;right:-1px;bottom:-1px;min-width:13px;height:13px;border-radius:7px;background:#1a5b3f;border:1px solid #f3dfae;color:#fff;font:800 10px/1 Literata,serif}
+ :root body .board .mid.mid{display:block;padding:0;overflow:hidden}
+ :root body .board .mid.mid>*{position:absolute}
+ :root[data-lite] .board .mid.mid::before{inset:22% 6% 4%;opacity:.16!important}
+ .mid.mid #rnd{left:0;right:0;top:3%;margin:0;font-size:15px;line-height:20px;text-align:center;color:#f3e6c4}
+ .mid.mid #crisis:not([hidden]){z-index:7;left:4%;right:4%;top:calc(3% + 22px);margin:0;max-width:none;background:#6d2a1ced}
+ .mid.mid #crisis b{font-size:14px}.mid.mid #crisis span{font-size:13px}.mid.mid #crisis small{font-size:12px}
+ .mid.mid #goal,.mid.mid #me,.mid.mid .msg,.mid.mid .cinfo,.mid.mid #sdir{display:none}
+ .mid.mid #dice{left:0;right:0;top:16%;height:32%;justify-content:center;align-items:center;margin:0;transition:opacity .15s}
+ .board:not(.mc-dice) .mid.mid #dice{opacity:0;pointer-events:none}
+ .board.mc-wait .mid.mid #dice{top:32%}
+ .mid.mid .die{--ds:clamp(56px,19cqi,82px)}
+ #annc#annc{top:74%;font-size:24px;padding:8px 20px}
+
+ /* карточка клетки в середине поля */
+ body:not(:empty) .mid.mid>#ccard#ccard{left:3.5%;right:3.5%;top:calc(3% + 26px);bottom:3.5%;height:auto;min-height:0;margin:0;padding:0 14px 10px;display:flex;flex-direction:column;justify-content:flex-start;overflow:hidden;border:1px solid #8a6a2e;border-top:9px solid var(--cc);border-radius:10px;box-shadow:0 6px 16px #0009;cursor:default;z-index:6}
+ .board.mc-dice .mid.mid>#ccard#ccard{top:52%;padding:0;background:none;border:0;box-shadow:none;overflow:visible}
+ .board.mc-wait .mid.mid>#ccard#ccard{visibility:hidden}
+ .mc-g{font-size:14px;line-height:18px;color:#5d4322;margin-top:6px}
+ .mc-t{font:700 clamp(21px,6.4vw,27px)/1.12 Literata,serif;color:#3a1f0c;overflow-wrap:anywhere}
+ .mc-m{flex:1 1 auto!important;min-height:0;display:flex;gap:8px;align-items:center}
+ .mc-l{flex:1 1 auto;min-width:0}
+ #ccard .mc-l p{margin:0 0 3px;font-size:16px;line-height:1.2;color:#5d4322;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 7px}
+ .mc-l p b{font-size:21px;color:#2a1a0c;white-space:nowrap}
+ .mc-l .mc-o.mc-o{font-weight:700;color:#2a1a0c;align-items:center}.mc-o i{width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 2px #fff8de,0 0 0 3px #8a6a2e}
+ .mc-p{flex:none;width:clamp(84px,27vw,118px);height:100%;max-height:112px;display:flex;align-items:flex-end;justify-content:center}
+ .mc-s{display:flex;align-items:center;gap:8px;font-size:14px;color:#5d4322}.mc-s span{display:flex;gap:4px}.mc-s i{width:20px;height:9px;border-radius:3px;border:1px solid #8a6a2e;background:#fff5d680}
+ #ccard .mc-x{font-size:17px;line-height:1.3;margin:8px 0 0;flex:1 1 auto}
+ .mc-b{display:flex;gap:7px;margin-top:8px}
+ #ccard#ccard .mc-b button{flex:1 1 0;min-height:42px;padding:2px 6px;font-size:15px}
+ #ccard#ccard .mc-b button.gold{color:#2b1a08}
+ #ccard#ccard .ahd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0 4%;margin:0}
+ #ccard#ccard .ahd .al{grid-column:1/-1;text-align:center;color:#f3e6c4;font-size:14px;letter-spacing:0;text-transform:none;text-shadow:0 1px 2px #000}
+ #ccard#ccard .ahd .ai{padding:5px 4px;height:auto;min-width:0;text-align:center;background:var(--cellp);border:1px solid #8a6a2e;border-top:5px solid var(--gc,#b08d52);border-radius:6px}
+ #ccard#ccard .ahd .ai b{font-size:14px;line-height:17px;display:block;overflow:hidden;text-overflow:ellipsis}#ccard#ccard .ahd .ai small{font-size:13px;line-height:16px;display:block}
+ .mc-how{margin:0 0 4px;padding:0;list-style:none;counter-reset:h;display:grid;gap:3px;justify-content:center}
+ .mc-how li{counter-increment:h;font-size:17px;line-height:23px;color:#fff3d0;text-shadow:0 1px 2px #000}
+ .mc-how li::before{content:counter(h);display:inline-grid;place-items:center;width:21px;height:21px;margin-right:8px;border-radius:50%;background:#e2c27a;color:#2b1a08;font-weight:700;font-size:14px;text-shadow:none}
+ #ccard .mc-roll p{margin:4px 0 0;text-align:center;font-size:16px;font-weight:700;color:#f0cf7d;text-shadow:0 1px 2px #000}
+
+ /* строка журнала видна, только если экран высокий */
+ #mlog#mlog{flex:1 1 0;min-height:0;overflow:hidden;margin:8px 10px calc(var(--dkh) + var(--navh) + var(--sab))}
+ #mlog#mlog .log{height:100%;padding:0;border:0;background:none;box-shadow:none;font-size:14px}
+ #mlog#mlog .log::after{display:none}
+ #mlog#mlog .log div~div{display:block}
+ #mlog#mlog .log div{line-height:24px;border:0;padding:0;color:#d9c9a0}
+
+ /* кнопки хода */
+ body .turn.turn.dock{bottom:calc(var(--navh) + var(--sab));height:var(--dkh);box-sizing:border-box;padding:7px 10px 6px;gap:5px;background:linear-gradient(#2f1b0d,#211208);box-shadow:none;border-top:1px solid #8a6a2e}
+ .turn.dock.dock b#turnT{font-size:16px;line-height:21px;letter-spacing:0}
+ body .turn.turn.dock .acts{height:auto;flex:1 1 auto;min-height:0;gap:6px;align-content:stretch}
+ body .turn.turn.dock .acts>button{height:auto;min-height:0;font-size:15px;line-height:1.1}
+ body .turn.turn.dock .acts>button:first-of-type{flex:1 0 100%;height:56px;min-height:0;font-size:20px;line-height:1.1}
+ body .turn.turn.dock .acts>button:not(:first-of-type){flex:1 1 30%;height:44px}
+ body .turn.turn.dock .acts>button[data-aud]{flex:1 1 40%!important;height:49px;font-size:15px}
+ body .turn.turn.dock .acts>button:only-of-type{height:64px;align-self:center}
+ .evs{width:100%;display:flex;flex-direction:column;gap:6px;justify-content:center}
+ .evs div{font-size:16px;line-height:20px;color:#f1e4c6;text-align:center;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+ .evs div+div{font-size:14px;line-height:17px;color:#b7a67d}
+ .evs .hit{color:#ffd98a;font-weight:700}
+ /* событие, которое касается игрока, крупно в поле; остальные идут лентой на месте кнопок */
+ #plq#plq{display:none}
+
+ /* вкладки */
+ .mnav.mnav{grid-template-columns:repeat(4,minmax(0,1fr));gap:0;height:calc(var(--navh) + var(--sab));box-sizing:border-box;padding:0 0 var(--sab);border-top:1px solid #8a6a2e;background:#1a0e06}
+ body .mnav.mnav button,body .mnav.mnav button.on,body .mnav.mnav button:not(.on){position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:0;height:100%;padding:0;border:0;border-radius:0;box-shadow:none;background:none!important;color:#bba878;font-size:13px;line-height:16px;font-family:inherit!important;text-shadow:none}
+ body .mnav.mnav button.on{color:#ffe2a0;background:linear-gradient(#5a381b,#2c190c)!important;box-shadow:inset 0 3px 0 #e2c27a}
+ #mnav svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+ #mnav .mk::after{content:'';position:absolute;top:7px;left:calc(50% + 12px);width:10px;height:10px;border-radius:50%;background:#e8b23a;box-shadow:0 0 0 2px #1a0e06}
+
+ /* вкладки «Компании», «Игроки», «Меню»: игроки с деньгами остаются сверху */
+ body:not([data-tab=field]):not(:empty) .wrap{overflow:auto;height:auto;min-height:100dvh;padding-bottom:calc(var(--navh) + 14px + var(--sab))}
+ body[data-tab=firms] .wrap #psum#psum{display:flex}
+ body[data-tab=players] .wrap #psum#psum,body[data-tab=menu] .wrap #psum#psum{display:none}
+ body[data-tab=menu] .board,body[data-tab=menu] #mlog,body[data-tab=menu] .pl-left,body[data-tab=menu] .turn.dock{display:none!important}
+ body[data-tab=menu] .pl-right>.box:not(#gamebox),body[data-tab=players] #gamebox{display:none}
+ .pl-left,.pl-right{margin:8px 8px 0}
+ .panel .box{padding:14px 14px}.panel .box h2{font-size:20px}
+ #gamebox .gset{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}#gamebox #sndSlot{display:contents}
+ #gamebox #sndSlot .snd{position:static;opacity:1}
+ #gamebox .mset{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+ #gamebox#gamebox button{width:100%;height:auto;min-height:52px;margin:0;padding:4px 8px;font-size:16px;border-radius:8px}
+ #gamebox #gameActs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+ #gamebox{display:flex;flex-direction:column}#gamebox #gameActs{order:5;margin-top:22px}
+ #players .pl{padding:10px;grid-template-columns:48px minmax(0,1fr) auto}#players .pl b{font-size:17px}#players .pl>.num{font-size:17px}#players .pl .w{font-size:14px}
+ #players .trw{height:auto;margin-top:6px}#players .trw .trb{height:42px;min-height:42px;font-size:15px;padding:0 14px}#players .trw .trn{font-size:13px;line-height:16px;max-height:32px}
+ #cards .crow .sb{min-height:52px;font-size:16px}#cards .crow .sb small{font-size:14px}
+ #tab .ci{padding:10px 0}#tab .ch{font-size:17px}#tab .cb button{min-height:46px;font-size:15px}
+
+ /* окна: снизу экрана, под большой палец; кнопки ответа не уезжают за край */
+ .ov:not(#setup){padding:0;place-items:end stretch;align-items:end;justify-items:stretch}
+ .ov:not(#setup)>.dlg{width:100%;max-width:none;box-sizing:border-box;max-height:calc(100dvh - 24px - var(--sat));border-radius:16px 16px 0 0;padding:18px 16px calc(16px + var(--sab));overflow:auto;animation:mup .18s ease-out}
+ @keyframes mup{from{transform:translateY(24px);opacity:.4}to{transform:none;opacity:1}}
+ .ov:not(#setup)>.dlg h2{font-size:23px;line-height:1.2}
+ .ov:not(#setup)>.dlg p{font-size:16px;line-height:1.35}.ov:not(#setup)>.dlg .hint{font-size:14.5px}
+ .ov:not(#setup)>.dlg .acts button{min-height:52px;font-size:17px}
+ .ov:not(#setup)>.dlg .acts>button.gold{flex:1 0 100%}
+
+ /* сделка: сначала что отдаю, потом что получаю, итог и кнопки всегда на виду */
+ .dlg .tr-cols{display:block}.dlg .tr-col+.tr-col{margin-top:16px;padding-top:12px;border-top:1px solid #6b4c28}
+ .dlg .tr-col h3{font-size:18px;margin:0 0 6px}
+ .dlg .tr-list.tr-list{max-height:none;overflow:visible}
+ .dlg .tr-it{display:flex;align-items:center;gap:8px;min-height:46px;font-size:17px;border-bottom:1px solid #6b4c2888;margin:0}
+ .dlg .tr-it input{width:24px;height:24px;margin:0;flex:none}.dlg .tr-it small{margin:0 0 0 auto;font-size:15px;display:inline}
+ .dlg .tr-btns.tr-btns{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.dlg .tr-btns .tr-q.tr-q{height:44px;min-height:44px;font-size:15px}
+ .dlg .tr-money input{min-height:48px;font-size:20px}.dlg .tr-lab{font-size:16px}.dlg .tr-own{font-size:14px}
+ .dlg:has(.tr-cols) .acts{position:sticky;bottom:calc(-16px - var(--sab));z-index:3;margin:10px -16px 0!important;padding:10px 16px;background:#2f1e11;border-top:1px solid #8a6a2e;flex-wrap:nowrap}
+ .dlg:has(.tr-cols) .acts>button.acts>button,.dlg:has(.tr-cols) .acts>button.gold.gold{flex:1 1 0!important}
+ /* аукцион и долг */
+ .au-lot b{font-size:21px}.au-bid{font-size:28px!important}.au-ps span{font-size:15px}.au-feed div{font-size:15px}
+ .dlg .dlist.dlist{display:block;max-height:none}.dlg .dlist .debt-row{flex-direction:row;align-items:center;font-size:16px;text-align:left;gap:10px;padding:5px 0;border-bottom:1px solid #6b4c2888}.dlg .dlist .debt-row>span{flex:1 1 auto}.dlg .dlist .debt-row button{flex:none;width:46%;min-height:46px;font-size:15px}
+
+ /* подсказки первой партии */
+ #tut.tut{padding:12px 14px;border-radius:12px;z-index:9;box-sizing:border-box}#tut .tn{font-size:19px}#tut p{font-size:16.5px;line-height:1.35;margin:4px 0 10px}#tut .ta{display:flex;gap:8px}#tut .ta button{flex:1 1 0;min-height:46px;font-size:15px}
+}
+/* высокий экран (игра установлена, браузер спрятал панели): кнопкам и игрокам больше места */
+@media (orientation:portrait) and (max-width:700px) and (min-height:780px){:root{--dkh:164px;--psh:70px}body .turn.turn.dock .acts>button:first-of-type{height:64px}body .turn.turn.dock .acts>button:not(:first-of-type){height:50px}}
+/* маленький экран */
+@media (orientation:portrait) and (max-width:700px) and (max-height:600px){:root{--dkh:130px;--psh:58px;--navh:52px}body .turn.turn.dock .acts>button:first-of-type{height:50px}body .turn.turn.dock .acts>button:not(:first-of-type){height:40px}
+ .mc-m .mc-p{max-height:84px}.mc-l p b{font-size:18px}.mc-how li{font-size:15px;line-height:20px}}
+
+/* ===== главный экран на телефоне: сверху игра, ниже всё остальное мельче ===== */
+@media(max-width:768px) and (orientation:portrait){
+ #setup .sdlg.home.home{padding:calc(8px + env(safe-area-inset-top,0px)) 14px calc(12px + env(safe-area-inset-bottom,0px))}
+ .home .hlogo img{height:clamp(60px,12vh,104px)}
+ #setup.ov .home .hprof.hprof.hprof{display:grid;grid-template:auto auto/60px minmax(0,1fr) auto;gap:0 12px;padding:14px 18px;align-items:center}
+ #setup .home.home .hprof.hprof>.ava{grid-area:1/1/3/2;--s:58px!important;margin:0!important}
+ #setup .home.home .hprof .hn{grid-area:1/2;font-size:19px;margin:0}
+ #setup .home.home .hprof .lg{grid-area:2/2;margin:0;font-size:15px}#setup .home.home .hprof .lg .emb{width:24px;height:24px}
+ #setup .home.home .hprof .hpb,#setup .home.home .hprof>small{display:none}
+ #setup .home.home .hprof .tok{grid-area:1/3;justify-self:end;font-size:14px;margin:0}
+ #setup.ov .home.home .hprof .hbn.hbn{position:static;grid-area:2/3}#setup .home.home .hbn .hbq.hbq{font-size:14px;min-height:34px;padding:2px 10px}
+ .home .hwhat.hwhat,.home .hgrid .hlg.hlg,.home .hban.hban{display:none!important}
+ #setup .home .hgrid>.hmid{margin-top:12px;display:flex;flex-direction:column}
+ .home.home #netQuick#netQuick:not([hidden]){min-height:66px;font-size:24px;margin:0 0 10px}
+ .home.home #tablesBtn#tablesBtn:not([hidden]){min-height:58px;font-size:21px;margin:0 0 10px}
+ .home.home .hgrid .hnet.hnet,.home.home .hgrid .hbots.hbots{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 10px}
+ .home.home.qs .hgrid .hsec.hsec button:not([hidden]),.home.home .hgrid .hsec.hsec button:not([hidden]){width:100%;min-height:54px;font-size:17px;margin:0;line-height:1.1}
+ .home.home .hbots #tblBtn{display:none}
+ .home .hgrid .hmore#hmore:not([open]){margin:0;padding:0}.home .hmore summary{font-size:16px;min-height:44px;display:flex;align-items:center;justify-content:center}
+ .home.home .shead.shead{grid-template-columns:repeat(4,auto);justify-content:space-between;gap:0 4px;margin:6px 0 0}
+ .home.home .shead.shead button.alt,.home.home .shead #aboutGame{width:auto;background:none;border:0;box-shadow:none;min-height:44px;padding:0 4px;font-size:15px;color:#e2c27a;text-decoration:underline;text-decoration-color:#8a6a2e;text-underline-offset:4px}
+ .home #instBtn:not([hidden]){width:100%;min-height:46px;font-size:16px;margin-top:4px}
+ .home #anNote{font-size:12px!important}
+ .home .htbl .row{min-height:52px}.home .htbl select,.home .htbl input{font-size:16px;min-height:44px}.home .htbl .hrules{font-size:15px}
+}
+.ihow{padding-left:22px;font-size:17px;line-height:1.4}.ihow li{margin:8px 0}

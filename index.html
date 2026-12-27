@@ -1,9 +1,14 @@
 <!DOCTYPE html>
-<html lang="ru" data-lite="1"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ru" data-lite="1"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1c1008">
 <!--seo: для поисковиков и превью ссылок; в сборке для площадок этот кусок вырезается (vite.config.js)-->
 <title>Dealtown (Дилтаун): экономическая настольная игра онлайн, бесплатно</title>
 <meta name="description" content="Бесплатная экономическая игра онлайн в духе «Монополии»: бросай кубики, скупай компании, строй дома и отели. С друзьями по ссылке или с ботами, в браузере, без регистрации.">
 <meta name="keywords" content="Dealtown, Дилтаун, экономическая игра онлайн, настольная игра онлайн, игра в духе монополии, монополия онлайн, игра с друзьями по ссылке, игра с ботами, браузерная игра, бизнес игра, бесплатно без регистрации">
+<link rel="manifest" href="./app.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dealtown">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="canonical" href="https://dealtown-game.github.io/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ru_RU">
@@ -24,6 +29,7 @@
 <link rel="stylesheet" href="/src/styles/main.css">
 <link rel="stylesheet" href="/src/styles/dealtown.css">
 <link rel="stylesheet" href="/src/styles/tables.css">
+<link rel="stylesheet" href="/src/styles/mobile.css">
 </head><body data-tab="field">
 
 <div class="wrap">
@@ -35,7 +41,7 @@
 <aside class="panel pl-right">
  <div class="box" data-hold><h2>Игроки</h2><div id="players"></div></div>
  <div class="box" data-hold><div class="chd"><h2 id="cardT">Приёмы</h2><button type="button" class="alt" id="cardQ" aria-label="Как работают приёмы">?</button></div><div id="cards"></div></div>
- <div class="box" id="gamebox"><h2>Партия</h2><p class="tmr" id="netTm" hidden></p><div id="gameActs"></div><div class="gset"><button type="button" class="alt" id="optBtn">Настройки</button><span id="sndSlot"></span></div><div class="opts"></div></div>
+ <div class="box" id="gamebox"><h2>Партия</h2><p class="tmr" id="netTm" hidden></p><div id="gameActs"></div><div class="gset"><button type="button" class="alt" id="optBtn">Настройки</button><span id="sndSlot"></span></div><div class="mset"><button type="button" class="alt" id="logBtn">Журнал</button><button type="button" class="alt" id="rulBtn">Правила</button></div><div class="opts"></div></div>
 </aside>
 </div>
 
@@ -73,10 +79,11 @@
  <div class="shead"><button class="alt" id="rulesBtn" type="button">Правила</button><span class="shm"><button class="alt" id="fameBtn" type="button">Зал славы</button><a id="aboutGame" href="dealtown/index.html">Об игре</a></span><button class="alt" id="setOptBtn" type="button">Настройки</button></div>
  
  <div id="fame" hidden></div>
+ <button class="alt" id="instBtn" type="button" hidden>Установить на экран телефона</button>
  <p class="onl" id="onl" hidden></p>
  <p id="anNote" style="font-size:11px;color:var(--soft);margin:10px 0 0">Игра сохраняет обезличенную статистику партий без имён, чтобы улучшать баланс.</p>
 </div></div>
-<nav class="mnav" id="mnav"><button data-tab="field" class="on">Поле</button><button data-tab="players">Игроки</button><button data-tab="firms">Компании</button></nav>
+<nav class="mnav" id="mnav"><button data-tab="field" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM8 8h8v8H8zM4 8h4M4 16h4M16 8h4M16 16h4M8 4v4M16 4v4M8 16v4M16 16v4"/></svg><span>Поле</span></button><button data-tab="firms"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V9l8-5 8 5v11zM9 20v-6h6v6M3 20h18"/></svg><span>Компании</span></button><button data-tab="players"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3.500 3.500 0 100-7 3.500 3.500 0 000 7zM2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 4.500a3.300 3.300 0 010 6.300M18 14.500c2.200.8 3.500 2.700 3.500 5.500"/></svg><span>Игроки</span></button><button data-tab="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Меню</span></button></nav>
 <button class="alt snd" id="sndBtn">Звук: вкл</button><button class="alt snd" id="paceBtn" type="button" title="Скорость партии: как быстро ходят боты">Темп: обычно</button><button class="alt snd" id="homeBtn" type="button" aria-label="На главную" title="Выйти на главный экран">На главную</button>
 <div class="ov" id="pickov" hidden></div>
 <div class="ov" id="optov" hidden><div class="dlg" role="dialog" aria-label="Настройки"><h2>Настройки</h2><div class="opts"></div><div class="odata"><h3>Данные</h3><button type="button" class="alt" id="noAdsBtn" hidden>Убрать рекламу</button><p class="hint" id="noAdsOk" hidden>Реклама отключена</p><button type="button" class="alt" id="resetBtn">Сбросить мой результат</button></div><p class="hint artby">Рисунки компаний на поле: Delapouite, Lorc, Caro Asercion, Sbed, Skoll, набор game-icons.net, лицензия CC BY 3.0, цвет изменён</p><button type="button" class="gold" id="optX" style="width:100%;margin-top:12px">Готово</button></div></div>

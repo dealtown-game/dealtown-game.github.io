@@ -6,7 +6,7 @@ import {teleTargets} from '../rules/land.js';
 import {cells} from '../data/cells.js';
 import {cornerPts} from '../data/boards.js';
 import {$} from './dom.js';
-import {LS,MQ,TL,TP,myTurn} from './common.js';
+import {LS,MQ,PT,TL,TP,myTurn} from './common.js';
 import {cellPos,lanePos,side,fullPos} from './board.js';
 import {bldDraw} from './buildings.js';
 import {fxStop,fxReveal,fxTokens} from './fx.js';
@@ -30,18 +30,21 @@ export function mapMob(g,corner){let n=g.split('/').map(x=>parseInt(x));if(n.len
  const ax=(a,e)=>corner?(a===1?[1,4]:[15,18]):[T(a),T(e-1)+1];const[rs,re]=ax(n[0],n[2]),[cs,ce]=ax(n[1],n[3]);return rs+'/'+cs+'/'+re+'/'+ce}
 const HOUSE='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5.500 9.500V20h13V9.500M10 20v-6h4v6"/></svg>';
 export function placeMobile(fresh){const b=$('board');
- {const cc=$('ccard');if(cc&&cc.closest('.turn'))b.after(cc)}
+ {const cc=$('ccard');if(cc&&(cc.closest('.turn')||!PT.matches&&cc.closest('.mid')))b.after(cc)}
  b.querySelectorAll('.c,.lane').forEach(el=>{if(el.dataset.ga===undefined)el.dataset.ga=el.style.gridArea;el.style.gridArea=MQ.matches?mapMob(el.dataset.ga,el.classList.contains('corner')):el.dataset.ga});
 if(fresh)document.querySelectorAll('.turn,.log').forEach(e=>{if(!b.contains(e))e.remove()});
- let ml=$('mlog');if(!ml){ml=document.createElement('div');ml.id='mlog';b.after(ml);const ps=document.createElement('div');ps.id='psum';ml.after(ps);const cc=document.createElement('div');cc.id='ccard';b.after(cc);cc.onclick=e=>{const b=e.target.closest('button');if(!b||!S)return;const p=cur();if(b.dataset.act==='back'){UI.mobSel=null;hooks.render()}else if(b.dataset.act==='trade'){tradeUI(p,S.ps[+b.dataset.pl])}}}
+ let ml=$('mlog');if(!ml){ml=document.createElement('div');ml.id='mlog';b.after(ml);const ps=document.createElement('div');ps.id='psum';ml.after(ps);}
+ /* карточка клетки: на вертикальном телефоне внутри поля, поэтому вместе с полем и пересоздаётся */
+ if(!$('ccard')){const cc=document.createElement('div');cc.id='ccard';b.after(cc);cc.onclick=e=>{const b=e.target.closest('button');if(!b||!S)return;const p=cur();if(b.dataset.act==='back'){UI.mobSel=null;hooks.render()}else if(b.dataset.act==='more')hooks.card(+b.dataset.i);else if(b.dataset.act==='trade'){tradeUI(p,S.ps[+b.dataset.pl])}}}
  const t=document.querySelector('.turn'),l=$('log'),mid=b.querySelector('.mid');if(!t||!l||!mid)return;
- {const sb=$('sndBtn'),pb=$('paceBtn'),hb=$('homeBtn'),dst=MQ.matches?ml:$('sndSlot');dst.appendChild(sb);if(pb)dst.appendChild(pb);if(hb){if(MQ.matches)dst.prepend(hb);else dst.appendChild(hb);hb.innerHTML=MQ.matches?HOUSE:'На главную'}hooks.sndLabel()}
+ if(PT.matches&&$('ccard').parentNode!==mid)mid.appendChild($('ccard'));
+ {const sb=$('sndBtn'),pb=$('paceBtn'),hb=$('homeBtn'),ph=MQ.matches&&!PT.matches,dst=ph?ml:$('sndSlot');dst.appendChild(sb);if(pb)dst.appendChild(pb);if(hb){if(ph)dst.prepend(hb);else dst.appendChild(hb);hb.innerHTML=ph?HOUSE:'На главную'}hooks.sndLabel()}
  l.onclick=e=>{if(MQ.matches||e.target.closest('.logh'))hooks.logWindow(0)};
  if(MQ.matches){t.classList.add('dock');(LS.matches?b.parentNode:document.body).appendChild(t);if(!t._ro){t._ro=new ResizeObserver(()=>document.documentElement.style.setProperty('--dock',t.offsetHeight+'px'));t._ro.observe(t)}ml.appendChild(l)}else{t.classList.remove('dock');mid.appendChild(t);mid.appendChild(l)}
  if(!$('sdir')){const d=document.createElement('i');d.id='sdir';d.setAttribute('aria-hidden','true');mid.appendChild(d)}
  hooks.mePlace()}
 export function relayout(){if($('board')&&$('board').firstChild){for(const id of Object.keys(FX.run)){fxStop(id);fxReveal(id)}placeMobile();cornerClip();frameFit();if(typeof S!=='undefined'&&S)hooks.render()}}
-MQ.addEventListener('change',relayout);LS.addEventListener('change',relayout);TP.addEventListener('change',relayout);TL.addEventListener('change',relayout);
+MQ.addEventListener('change',relayout);LS.addEventListener('change',relayout);TP.addEventListener('change',relayout);PT.addEventListener('change',relayout);TL.addEventListener('change',relayout);
 {let t=0;const later=()=>{clearTimeout(t);t=setTimeout(relayout,150)};addEventListener('resize',later);addEventListener('orientationchange',later)}
 export function buildBoard(){frameFit();/* поле звания: и для продолженной, и для сетевой партии */preloadGame();$('board').innerHTML=cells.map(c=>{const sp=['news','case','tax'].includes(c.t);const pos=cellPos(c.i);return(c.i%12?`<div class="lane ls-${side(c.i)}${side(c.i)==='l'||side(c.i)==='r'?' v':''}${sp?' sp sp-'+c.t:''}" id="l${c.i}" style="grid-area:${lanePos(c.i)}" data-i="${c.i}"></div>`:'')+`<div class="c ${side(c.i)==='corner'?'corner':'side-'+side(c.i)}${sp?' spc t-'+c.t:''}" id="c${c.i}" style="grid-area:${pos}${sp?';--full:'+fullPos(c.i):''}" data-i="${c.i}"></div>`}).join('')+`<div class="mid"><h1>Dealtown</h1><div class="sub" id="rnd"></div><div class="cinfo"><div class="cbar"><i id="cbar"></i></div><div class="clead" id="clead"></div></div><div class="dice" id="dice"><div class="die" id="d0"></div><div class="die" id="d1"></div></div><div class="msg" id="msg"></div><div class="turn"><b id="turnT"></b><div class="acts" id="acts"></div><p id="hint"></p></div><div class="log" id="log"></div></div><div class="bxl" id="bxl"></div><div class="fxl" id="fxl"></div>`;
  placeMobile(1);cornerClip();cornerRO.observe($('board'));$('board').onclick=e=>{const el=e.target.closest('.c,.lane');if(!el)return;if(S&&S.phase==='tele'&&myTurn()){const i=+el.dataset.i;if(!teleTargets(cur()).includes(i)){S.msg='Можно выбрать только подсвеченные клетки';return hooks.render()}return hooks.dispatch({t:'tele',i})}if(MQ.matches){UI.mobSel=+el.dataset.i;return hooks.render()}hooks.card(+el.dataset.i)}}

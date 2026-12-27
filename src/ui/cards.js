@@ -9,12 +9,13 @@ import {CORNER} from '../data/corner.js';
 import {G} from '../data/board.js';
 import {UT_X} from '../data/game.js';
 import {$,esc} from './dom.js';
-import {MQ,myTurn,rentOfSafe} from './common.js';
+import {MQ,PT,myTurn,rentOfSafe} from './common.js';
 import {cmoney} from './labels.js';
 import {bldCard} from './buildings.js';
 import {modalClose,waiting} from './dialogs.js';
 import {avatarNo,facePic} from './cosmetics.js';
 import {tradeUI} from './trade.js';
+import {cellCard} from './mob.js';
 /* подробности компании: кто владеет, таблица аренды, залог и дом, отрасль */
 export function cardInfo(i,p){const c=cells[i],o=S.own[i],ow=o?S.ps[o.o]:null,grp=cells.filter(x=>x.g===c.g),who=o?o.o:p.id,n=grp.filter(x=>S.own[x.i]&&S.own[x.i].o===who).length,f=factor(i);
  const own='<div class="ow">'+(ow?'<i style="background:'+ow.col+'"></i><b>'+esc(ow.name)+'</b><span>'+(o.m?'в залоге, аренды нет':c.t==='ut'?'аренда по кубикам':'аренда '+fmt(rentOfSafe(i)))+'</span>':'<b>Свободна</b><span>цена покупки '+fmt(buyCost(i))+'</span>')+'</div>';
@@ -49,6 +50,7 @@ export function mobCard(p){const el=$('ccard');if(!el||!MQ.matches)return;
  else{const l=CORNER[c.t]?[CORNER[c.t].n,CORNER[c.t].r]:LB[c.t]||[c.n,''];h+=`<div class="t">${l[0]}</div><div class="g"><span class="w3">${c.t==='tax'?'Сумма: '+fmt(c.amt):l[1]}</span></div>`}
  if(!c.g)h+=ev;
  document.querySelectorAll('.c.sel').forEach(x=>x.classList.remove('sel'));if(UI.mobSel!==null)$('c'+i).classList.add('sel');
+ if(PT.matches){const m=cellCard(p,aheadRow(p));el.style.setProperty('--cc',m.gc);el.scrollTop=0;h=m.h}else
  /* просматривает чужую клетку: место отдаём карточке */
  h=(view?'':aheadRow(p))+h;
  if(el._h!==h){const top=el._i===i?el.scrollTop:0;el._h=h;el._i=i;el.innerHTML=h;el.scrollTop=top}
