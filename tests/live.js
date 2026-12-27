@@ -1,6 +1,6 @@
 // Опубликованный сайт открывается: меню, начало партии, картинки, ход, без ошибок
 const {chromium}=require('playwright-core');
-const URL='https://greg278974-maker.github.io/biznes-mir/';
+const URL='https://dealtown-game.github.io/';
 const OUT='E:/Мои игры/Бизнес мир 2.0/screenshots/live';require('fs').mkdirSync(OUT,{recursive:true});let fails=0;
 const ok=(c,t,x)=>{console.log((c?'ОК   ':'СБОЙ ')+t+(c||x===undefined?'':' -> '+JSON.stringify(x)));if(!c)fails++};
 (async()=>{const b=await chromium.launch({channel:'msedge'});

@@ -69,6 +69,9 @@
 <div class="ov" id="askov" hidden><div class="dlg" role="alertdialog" aria-labelledby="askText"><h2 id="askText"></h2><p class="hint" id="askHint"></p><div class="acts"><button class="gold" id="askYes"></button><button class="alt" id="askNo">Продолжить</button></div></div></div>
 <div class="ov" id="rstov" hidden><div class="dlg" role="alertdialog" aria-labelledby="rstText"><h2 id="rstText"></h2><p class="hint">Исчезнут лига и титул (вернётся «Ученик»), медали, накопленное, партии и победы, жетоны. Имя, настройки, аватар, фишка и косметика останутся.</p><div class="acts"><button class="gold" id="rstNo">Отмена</button><button class="alt rstyes" id="rstYes">Да, сбросить</button></div></div></div>
 
+<script>/* Переезд: прогресс приходит со старого адреса в #dtmove= один раз, только с него самого и только если здесь ещё не играли */(function(){var h=location.hash;if(h.indexOf('#dtmove=')!==0)return;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+try{if(document.referrer.indexOf('https://greg278974-maker.github.io/')!==0||localStorage.getItem('bm-moved')||localStorage.getItem('bm-fame')||localStorage.getItem('bm-save'))return;
+var d=JSON.parse(decodeURIComponent(h.slice(8)));Object.keys(d).forEach(function(k){if(/^bm-[a-z]{2,10}$/.test(k)&&typeof d[k]==='string')localStorage.setItem(k,d[k])});localStorage.setItem('bm-moved','1')}catch(e){}})()</script>
 <script src="config.js"></script>
 <script>/* ?sb=test: тестовый проект Supabase из config.test.js (в git не входит, лежит в public/) */if(/[?&]sb=test(&|$)/.test(location.search))document.write('<script src="config.test.js"><\/script>')</script>
 <script type="module" src="/src/main.js"></script>
