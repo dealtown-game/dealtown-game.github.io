@@ -50,7 +50,7 @@ const platformPlugin = {
     // config.js из корня не нужен: адрес и публичный ключ вписаны в index.html из окружения
     for (const f of ['config.js', 'config.test.js']) rmSync(outDir + '/' + f, { force: true });
     // файлы для поисковиков относятся только к нашему сайту
-    for (const f of ['robots.txt', 'sitemap.xml']) rmSync(outDir + '/' + f, { force: true });
+    for (const f of ['robots.txt', 'sitemap.xml', 'googleb03b4ce7fe3a5038.html']) rmSync(outDir + '/' + f, { force: true });
     // админка живёт только на нашем сайте
     rmSync(outDir + '/admin', { recursive: true, force: true });
   }
