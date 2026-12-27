@@ -52,7 +52,7 @@ let bad=0;const ok=(c,m,x)=>{console.log((c?'ОК ':'СБОЙ ')+m+(c?'':' '+JSO
   await T(A,calm);await B.click('#homeBtn');await B.click('#askYes');await wait(A,'S.ps[1].bot');await A.click('#homeBtn');await A.click('#askYes');await B.click('#tablesBtn');await B.waitForSelector('.tb0');ok(true,'ведущий ушёл последним: стол сразу пропал из списка');await w.ctx.close()}
 
  for(const [W,H] of [[1920,1080],[1280,720],[390,844],[360,740]])for(const save of [0,1]){const w=await world({width:W,height:H}),A=await w.open();
-  if(save){await T(A,"document.getElementById('go').click();0");await wait(A,'!!S');await A.click('#homeBtn');await A.click('#askYes');await A.waitForSelector('#resume')}
+  if(save){await T(A,"document.getElementById('go').click();0");await wait(A,'!!S');if(W<=600)await A.click('#mnav [data-tab="menu"]');await A.click('#homeBtn');await A.click('#askYes');await A.waitForSelector('#resume')}
   const m=await A.evaluate(()=>{const s=document.querySelector('.sdlg'),v=['resume','netQuick','tablesBtn','netBtn','go']/* блиц и быстрая партия лежат в «Меню» */.map(i=>document.getElementById(i)).filter(e=>!e.hidden).map(e=>[e.id,e.getBoundingClientRect(),e.scrollWidth>e.clientWidth+1]);
    return{scroll:s.scrollHeight-s.clientHeight,doc:document.documentElement.scrollHeight-innerHeight,cut:v.filter(x=>x[2]).map(x=>x[0]),low:v.filter(x=>x[1].bottom>innerHeight).map(x=>x[0]),over:v.filter((x,i)=>i&&x[1].top<v[i-1][1].top-1).map(x=>x[0])}});
   ok(!m.cut.length&&!m.over.length&&!m.low.length,W+'x'+H+(save?' с незаконченной партией':'')+': кнопки целиком на первом экране',m);await A.screenshot({path:OUT+'/home-'+W+(save?'-save':'')+'.png'});
