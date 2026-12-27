@@ -10,18 +10,19 @@ import {fameOf} from '../state/fame.js';
 import {tokLoad} from '../state/tokens.js';
 import {medalRows} from './medals.js';
 import {$,esc} from './dom.js';
-import {MQ,viewer} from './common.js';
+import {MQ,PT,viewer} from './common.js';
 import {COS,avatarNo,drawSlots,pickFace,cosSave} from './cosmetics.js';
 import {ava,leagueLine,titleNo,titleBar} from './fame.js';
 import {modalClose,waiting} from './dialogs.js';
 import {peekClose} from './cards.js';
 export function playersBar(p){const ps=$('psum');if(ps){const now=Date.now();if(ps._S!==S){ps._S=S;ps._l={}}const L=ps._l||(ps._l={});
+  const lead=S.round>1?richest():null;/* корона у самого богатого */
   const t=S.ps.map(q=>{const l=L[q.id]||(L[q.id]={c:q.cash,t:0,u:0});if(l.c!==q.cash){l.u=q.cash>l.c?1:-1;l.t=now;l.c=q.cash}
    const fl=now-l.t<1100?(l.u>0?' fu':' fd'):'';
    const short=q===p&&!q.bot&&S.phase==='buy'&&typeof S.offer==='number'&&q.cash<buyCost(S.offer);
    const n=Object.values(S.own).filter(o=>o.o===q.id).length;
-   const sub=short?`<small><em>Не хватает</em><em>${hooks.cmoney(buyCost(S.offer)-q.cash)}</em></small>`:q.bot?`<small><em>Капитал ${hooks.cmoney(worth(q))}</em><em>компаний ${n}</em></small>`:`<small><em class="ttl">${TITLES[titleNo(q)][1]}</em><em>${hooks.cmoney(worth(q))} · комп. ${n}</em></small>`;
-   return `<div data-pid="${q.id}" role="button" tabindex="0" aria-label="Карточка игрока ${esc(q.name)}" class="pc${q===p?' cur':''}${q.out?' out':''}${short?' short':''}${fl}">${ava(q,titleNo(q),18)}<span>${esc(q.name)}${NET.on&&q.bot?'<i class="bb" title="Бот: за этого игрока играет компьютер">бот</i>':''}</span><b>${fmt(q.cash)}</b>${sub}</div>`}).join('');
+   const sub=PT.matches?'':short?`<small><em>Не хватает</em><em>${hooks.cmoney(buyCost(S.offer)-q.cash)}</em></small>`:q.bot?`<small><em>Капитал ${hooks.cmoney(worth(q))}</em><em>компаний ${n}</em></small>`:`<small><em class="ttl">${TITLES[titleNo(q)][1]}</em><em>${hooks.cmoney(worth(q))} · комп. ${n}</em></small>`;
+   return `<div data-pid="${q.id}" role="button" tabindex="0" aria-label="Карточка игрока ${esc(q.name)}" class="pc${q===p?' cur':''}${q.out?' out':''}${short?' short':''}${fl}${PT.matches&&q===lead?' lead':''}" style="--pc:${q.col}">${ava(q,titleNo(q),18)}<span>${esc(q.name)}${NET.on&&q.bot?'<i class="bb" title="Бот: за этого игрока играет компьютер">бот</i>':''}</span><b>${fmt(q.cash)}</b>${sub}</div>`}).join('');
   if(ps._h!==t){ps._h=t;ps.innerHTML=t}}}
 /* прогресс партии (без лимита: круга) и лидер по капиталу */
 export function centreInfo(){const k=S.limit?(S.round-1+S.turn/S.ps.length)/S.limit:S.turn/S.ps.length;$('cbar').style.transform='scaleX('+Math.min(1,k).toFixed(3)+')';

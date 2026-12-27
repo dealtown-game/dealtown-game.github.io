@@ -5,7 +5,7 @@ import {cur,fmt} from '../rules/math.js';
 import {cells,OWN} from '../data/cells.js';
 import {CORNER} from '../data/corner.js';
 import {$} from './dom.js';
-import {MQ,STILL} from './common.js';
+import {MQ,PT,STILL} from './common.js';
 import {piece} from './cosmetics.js';
 import {animMode,fxProbe} from './anim.js';
 import {ms} from './pace.js';
@@ -21,7 +21,7 @@ export const fxBusy=()=>Object.keys(FX.run).length>0||Object.keys(FX.new).length
 export function cellName(i){const c=cells[i];return CORNER[c.t]?CORNER[c.t].n:c.t==='news'?'Новости':c.t==='case'?'Случай':c.n.replace(/\u00ad/g,'').split(' (')[0]}
 /* путь по клеткам: вперёд для кубиков, назад для карточки */
 export function fxPath(s){if(s.k==='fly')return[s.from,s.to];const d=s.k==='back'?47:1,a=[s.from];let i=s.from;while(i!==s.to&&a.length<48){i=(i+d)%48;a.push(i)}return a}
-export function fxDur(s){const full=animMode('move')==='f';if(s.k==='fly')return full?1000:900;const h=fxPath(s).length-1;return h*Math.max(120,Math.min(full?180:150,(full?1700:1400)/h))}
+export function fxDur(s){const full=animMode('move')==='f';if(PT.matches&&s.k!=='fly'){const h=fxPath(s).length-1;return Math.round(h*Math.min(240,1500/h))}/* на телефоне за фишкой едет камера, шаг спокойнее */if(s.k==='fly')return full?1000:900;const h=fxPath(s).length-1;return h*Math.max(120,Math.min(full?180:150,(full?1700:1400)/h))}
 export function bldDiff(first){for(const i of OWN){const o=S.own[i],a=FX.br[i],b=o?[o.o,o.br]:null;FX.br[i]=b;if(first||!b)continue;if(!a||b[1]>a[1])FX.build[i]='new';else if(a[0]!==b[0])FX.build[i]='grow'}}
 /* начало render: новые перемещения */
 export function fxCollect(){if(FX.S!==S){fxSkip();Object.values(FX.el).forEach(e=>e.remove());Object.values(FX.bd).forEach(e=>e.remove());FX.bd={};FX.br={};FX.build={};bldDiff(true);Object.assign(FX,{S,n:S.mvN||0,run:{},new:{},el:{},own:{},cash:{},out:{},until:0});for(const i of OWN)FX.own[i]=S.own[i]?S.own[i].o:-1;for(const q of S.ps){FX.cash[q.id]=q.cash;FX.out[q.id]=q.out}return}
@@ -66,7 +66,7 @@ export function fxSpot(i,k,n,h=0,w=0){const c=$('c'+i),L=c.offsetLeft,T=c.offset
  if((s==='t'||s==='b')&&h){const pz=c.querySelector('.pz');if(pz&&pz.offsetHeight){const pto=pz.getBoundingClientRect().top-c.getBoundingClientRect().top;fy=Math.max(Math.min(fy,T+pto-1-ring+.04*h),T+1.04*h-ring)}}
  return[(xl+xr)/2+d*step,fy-footDy+h/2]}
 /* конец render: по одному постоянному элементу на игрока; движение анимирует его же */
-export function fxTokens(){const l=$('fxl'),c1=$('c1');if(!l||!c1||!c1.offsetWidth)return;const w0=Math.max(14,Math.round(c1.offsetWidth*.58)),me=cur(),live=S.ps.filter(q=>!q.out);
+export function fxTokens(){const l=$('fxl'),c1=$('c1');if(!l||!c1||!c1.offsetWidth)return;const w0=PT.matches?22:Math.max(14,Math.round(c1.offsetWidth*.58)),me=cur(),live=S.ps.filter(q=>!q.out);
  for(const id in FX.el)if(!live.some(q=>q.id==id)){fxStop(id);FX.el[id].remove();delete FX.el[id]}
  /* 9т: рост фишки один у всех: не больше 80% высоты тела самой низкой клетки (верхний и нижний ряд) и не меньше 30 px; голова не выше тела */
  const pcs=new Map(live.map(q=>[q,piece(q)]));let hT=0;if(!MQ.matches){const l1=$('l1'),B=l1?c1.offsetHeight-l1.offsetHeight:0;if(B>0){const rm=Math.max(...[...pcs.values()].map(x=>x.ratio));hT=Math.max(30,Math.min(.8*B,FOOT*B/(1.04-RING_UP/rm)))}}

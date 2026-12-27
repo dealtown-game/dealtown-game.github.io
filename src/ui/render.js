@@ -15,7 +15,7 @@ import {TITLES} from '../data/game.js';
 import {cells,OWN,SHORT,SHORT_EV} from '../data/cells.js';
 import {$,esc} from './dom.js';
 import {MQ,PT,myTurn,rentOfSafe} from './common.js';
-import {feedHtml,tabMarks} from './mob.js';
+import {buildBtn,feedHtml,tabMarks,turnSub} from './mob.js';
 import {rowOf,shade,side} from './board.js';
 import {lift} from './buildings.js';
 import {setDie} from './dice.js';
@@ -30,6 +30,8 @@ import {buyCost} from '../rules/crisis.js';
 const DESK=matchMedia('(min-width:700.02px) and (min-height:520.02px)');
 /* метка бота мелким значком (этап 17); у ботов с именем «Бот …» (локальная партия) метки нет */
 const botTag=q=>q.bot&&!/^Бот /.test(q.name)?'<i class="bb" title="Бот: за этого игрока играет компьютер">бот</i>':'';
+/* сумма на клетке: на узком телефоне в тысячах без буквы */
+const cellSum=v=>{const t=hooks.cmoney(v).replace('$','');return PT.matches?t.replace('K',''):t};
 export function render(){const p=cur(),me=myTurn();hooks.saveGame();fxCollect();
  for(const c of cells){const o=S.own[c.i];const g=c.g?G[c.g]:null;let h='';
   if(g)h+=`<div class="st" style="background:${g.c}"></div>`;
@@ -40,7 +42,7 @@ export function render(){const p=cur(),me=myTurn();hooks.saveGame();fxCollect();
   else{const l=LB[c.t]||[c.n,''];h+=`<b${SHORT_EV[l[0]]?` data-s="${SHORT_EV[l[0]]}"`:''}>${l[0]}</b><small>${l[1]}</small>`}}
   /* рисунок компании на клетке, как печать на ценной бумаге: public/assets/ui/art.svg */
   if(c.g)h+=`<svg class="art" aria-hidden="true"><use href="assets/ui/art.svg#a${c.i}"/></svg>`;
-  if(c.g)h+=o?`<small class="num pz rnt" style="--oc:${S.ps[o.o].col}">${o.m?'залог':'<i>аренда</i>'+hooks.cmoney(rentOfSafe(c.i)).replace('$','')}</small>`:`<small class="num pz" title="${fmt(buyCost(c.i))}">${hooks.cmoney(buyCost(c.i)).replace('$','')}</small>`;
+  if(c.g)h+=o?`<small class="num pz rnt" style="--oc:${S.ps[o.o].col}">${o.m?'залог':'<i>аренда</i>'+cellSum(rentOfSafe(c.i))}</small>`:`<small class="num pz" title="${fmt(buyCost(c.i))}">${cellSum(buyCost(c.i))}</small>`;
   
   const ln=$('l'+c.i);if(ln){if(o){ln.className='lane own ls-'+side(c.i)+(side(c.i)==='l'||side(c.i)==='r'?' v':'')+(o.m?' mg':'');ln.style.background=S.ps[o.o].col;ln.style.setProperty('--oc',S.ps[o.o].col);ln.style.setProperty('--sc',g?g.c:'');ln.title=S.ps[o.o].name+(o.br?', домов: '+o.br:'');/* портрет владельца в полоске: сразу видно, чья клетка */ln.classList.toggle('hs',!!o.br);const f=MQ.matches?'':'<i class="of">'+facePic(avatarNo(S.ps[o.o]))+'</i>';if(ln._f!==f||(f&&!ln.firstChild)){ln._f=f;ln.innerHTML=f}}else{ln._f='';ln.className='lane ls-'+side(c.i)+(side(c.i)==='l'||side(c.i)==='r'?' v':'')+(['news','case','tax'].includes(c.t)?' sp sp-'+c.t:'');ln.style.background='';ln.style.setProperty('--oc','');ln.style.setProperty('--sc',g?g.c:'');ln.innerHTML='';ln.title=''}}
   {const ab=hooks.abbr(c),ic=CORNER[c.t]?'':hooks.iconSvg(c.t);if(ic)h+=`<span class="ab ic">${ic}</span>`;else if(ab)h+=`<span class="ab">${esc(ab)}</span>`}
@@ -51,7 +53,7 @@ export function render(){const p=cur(),me=myTurn();hooks.saveGame();fxCollect();
  $('rnd').textContent=hooks.roundText()+hooks.netLabel();{const quiet=t=>t==='Ходит '+p.name||/ на клетке .* Купить за /.test(t),dk=DESK.matches;$('msg').textContent=!quiet(S.msg)?S.msg:dk?S.log.find(t=>!quiet(t))||'':'';if(dk)centreInfo()}{const lg=$('log'),h='<button type="button" class="logh">Журнал: все записи</button>'+S.log.slice(0,!MQ.matches&&innerWidth>1250?14:4).map(t=>`<div title="${esc(t)}">${esc(t)}</div>`).join('');if(lg._h!==h){lg.innerHTML=h;lg._h=h}}
  fitWords();clearTimeout(render.bt);render.bt=setTimeout(()=>{if(S)render()},3100);
  {const el=$('players'),h=S.ps.map(q=>`<div data-pid="${q.id}" role="button" tabindex="0" aria-label="Карточка игрока ${esc(q.name)}" class="pl${q===p?' cur':''}${q.out?' out':''}"><span class="pth">${ava(q,titleNo(q),40)}</span><b><i style="background:${q.col}"></i>${esc(q.name)}${botTag(q)}${q.jail?' · на проверке':''}</b><span class="num">${fmt(q.cash)}</span><span class="w">${q.bot?'':TITLES[titleNo(q)][1]+' · '}Капитал: <span class="num">${fmt(worth(q))}</span>${q.free?' · карточка выхода':''}</span>${tradeRow(p,q,me)}</div>`).join('');if(el._h!==h||!el.firstChild){el._h=h;el.innerHTML=h}}
- $('turnT').textContent=S.phase==='audit'&&!p.bot&&MQ.matches?'На кого сообщить? Штраф 15% наличных':(!p.bot&&(NET.on?p.id===NET.me:S.ps.filter(q=>!q.bot).length===1)?'Ваш ход'+(S.phase==='roll'?': бросьте кубики':S.phase==='buy'?': купить или нет?':S.phase==='end'?': можно завершить':''):'Ходит: '+p.name+(p.bot&&!waiting()?'…':''));mobCard(p);playersBar(p);
+ $('turnT').textContent=S.phase==='audit'&&!p.bot&&MQ.matches&&!PT.matches?'На кого сообщить? Штраф 15% наличных':(!p.bot&&(NET.on?p.id===NET.me:S.ps.filter(q=>!q.bot).length===1)?'Ваш ход'+(S.phase==='roll'?': бросьте кубики':S.phase==='buy'?': купить или нет?':S.phase==='end'?': можно завершить':''):'Ходит: '+p.name+(p.bot&&!waiting()?'…':''));mobCard(p);playersBar(p);
  let a='';const hint=[];
  const w=waiting();
  if(w&&w[0])a='<button class="gold" data-a="auback">'+w[0]+'</button>';
@@ -63,12 +65,16 @@ export function render(){const p=cur(),me=myTurn();hooks.saveGame();fxCollect();
  else if(S.phase==='roll'){a='<button class="gold" data-a="roll">Бросить 2 кубика</button>'+(p.jail?'':'<button class="alt" data-a="roll1">Бросить 1 кубик</button>');hint.push('Один кубик: ходите на 1–6 клеток, чтобы точнее попасть в нужную компанию или обойти дорогую чужую. Два кубика: 2–12 клеток.');if(p.jail){a+=`<button class="alt" data-a="bail">Заплатить ${fmt(50)}</button>`;if(p.free)a+='<button class="alt" data-a="card">Карточка выхода</button>'}}
  else if(S.phase==='take'){const i=S.offer,ow=S.ps[S.own[i].o];a=`<button class="gold" data-a="take">Предложить выкуп: ${esc(cells[i].n.replace('\u00ad',''))} у ${esc(ow.name)} за ${fmt(S.tk)}</button><button class="alt" data-a="notake">Не надо</button>`}
  else{a='<button class="gold" data-a="end">Завершить ход</button>';/* 9у: подсказка про дома только если есть полная отрасль */if(Object.keys(G).some(g=>/^gd/.test(g)&&groupOwned(p,g)))hint.push('У вас вся отрасль одного цвета: стройте дома в блоке «Компании игрока» (за ход один дом на отрасль). Потом завершите ход.')}
- if(PT.matches){/* телефон: короткие подписи крупно, на чужом ходу вместо пустого места последние события */
-  if(S.phase==='buy'&&!p.bot&&!(w&&w[0])){const cost=buyCost(S.offer),lack=cost>p.cash;a=(lack?`<button class="gold" data-gotab="firms">Не хватает ${fmt(cost-p.cash)}: заложить</button>`:`<button class="gold" data-a="buy">Купить за ${fmt(cost)}</button>`)+'<button class="alt" data-a="skip">Отказаться, пойдёт на аукцион</button>'}
-  else if(S.phase==='take'&&!p.bot&&!(w&&w[0]))a=`<button class="gold" data-a="take">Выкупить за ${fmt(S.tk)}</button><button class="alt" data-a="notake">Не надо</button>`;
-  else if(!a)a=feedHtml();
-  tabMarks(p)}
- $('acts').innerHTML=a;$('hint').textContent=hint.join(' ');
+ if(PT.matches){/* телефон: только нужные сейчас кнопки, на чужом ходу вместо пустого места последние события */
+  if(w&&w[0]);
+  else if(S.phase==='buy'&&!p.bot)a=(buyCost(S.offer)>p.cash?'<button class="gold" data-gotab="firms">Заложить</button>':'<button class="gold" data-a="buy">Купить</button>')+'<button class="alt" data-a="skip">На аукцион</button>';
+  else if(S.phase==='take'&&!p.bot)a=`<button class="gold" data-a="take">Выкупить за ${fmt(S.tk)}</button><button class="alt" data-a="notake">Не надо</button>`;
+  else if(S.phase==='roll'&&!p.bot)a=a.replace('Бросить 2 кубика','2 кубика').replace('Бросить 1 кубик','1 кубик');
+  else if(S.phase==='tele'&&!p.bot)a=a.replace('Выбрать клетку','Выбрать').replace('Остаться на месте','Остаться');
+  else if(S.phase==='audit'&&!p.bot)a=a.replace(/<span class="hint".*?<\/span>/,'');
+  else if(!a||/wait/.test(a))a=feedHtml()||a;
+  a+=buildBtn(p);tabMarks(p);if(myTurn()&&/^Ваш ход/.test($('turnT').textContent))$('turnT').textContent='Ваш ход'}
+ $('acts').innerHTML=a;$('hint').textContent=PT.matches?turnSub(p):hint.join(' ');
  if(S.phase==='buy'&&!p.bot&&buyCost(S.offer)>p.cash&&DESK.matches){const t='Не хватает '+fmt(buyCost(S.offer)-p.cash)+'. Заложите компании слева, и «Купить» заработает.';$('hint').textContent=t;if(getComputedStyle($('hint')).display==='none')$('msg').textContent=t}
  hooks.netActs(p);teleSync();rotShow();gameBox();
  const canTrade=me&&(S.phase==='buy'||S.phase==='roll'||S.phase==='end');

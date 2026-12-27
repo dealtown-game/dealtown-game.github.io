@@ -48,41 +48,39 @@
 <div class="ov" id="setup"><div class="dlg sdlg home">
  <h1 class="hlogo"><img src="assets/cover/logo.webp" width="760" height="365" alt="Dealtown"></h1>
  <div class="hgrid">
+  <p class="htag">Покупай. Торгуйся. Правь городом.</p>
   <aside class="hprof" id="hprof" aria-label="Профиль игрока"></aside>
   <div class="hmid">
    <div class="hban" id="hban"></div>
    <div class="hlg" id="hlg" role="group" aria-label="Лиги"></div>
-   <button type="button" class="hwhat" id="hwhat" aria-controls="hcard" aria-expanded="false">Что такое лиги?</button>
    <div class="hcard" id="hcard" hidden role="dialog" aria-label="Лига"></div>
    <button type="button" class="alt resume" id="resume" hidden>Продолжить сохранённую партию</button>
    <button class="gold" id="netQuick" type="button" hidden>Играть по сети</button>
    <button type="button" id="tablesBtn" hidden><b>Посмотреть столы</b><small id="tablesN" hidden></small></button>
    <div class="hsec hnet">
     <button class="alt" id="netBtn" hidden>С друзьями</button>
-    <button class="alt" id="blitz" type="button">Блиц, 5 минут</button>
    </div>
    <div class="hsec hbots">
     <button class="gold" id="go">Играть с ботами</button>
-    <button class="alt" id="quick" type="button">Быстрая партия <small>1 + 2 бота, 8 кругов</small></button>
-    <button class="alt" id="tblBtn" type="button">Игроки за столом</button>
    </div>
    <p class="hint" id="overwrite" hidden>Сохранённая партия будет заменена, если начать новую.</p>
-   <details class="hmore" id="hmore"><summary>Ещё</summary>
-    <div class="row"><span></span><span>Названия компаний</span><select id="names"><option value="real" selected>Настоящие</option><option value="parody">Пародийные</option></select></div>
-    <div class="row len"><span></span><span>Длина партии</span><select id="rounds"><option value="-1">Блиц: 6 кругов, ~5 мин</option><option value="8">Быстрая: 8 кругов, ~12 мин</option><option value="12" selected>Обычная: 12 кругов, ~20 мин</option><option value="18">Долгая: 18 кругов, ~30 мин</option><option value="0">До банкротства</option></select></div>
-    <div class="row"><span></span><span>Кризисы рынка</span><label class="crl"><input type="checkbox" id="crisisOn" checked> <span id="crisisHint">раз в 8-10 кругов</span></label></div>
-    <div class="row"><span></span><span>Справка</span><button class="alt" id="howBtn" type="button">Как играть</button></div>
-   </details>
   </div>
   <section class="htbl" id="htbl"><h3>Стол</h3><div id="slots"></div><p class="hrules" id="hrules"></p><button class="alt" id="tblOk" type="button">Готово</button></section>
  </div>
- <div class="shead"><button class="alt" id="rulesBtn" type="button">Правила</button><span class="shm"><button class="alt" id="fameBtn" type="button">Зал славы</button><a id="aboutGame" href="dealtown/index.html">Об игре</a></span><button class="alt" id="setOptBtn" type="button">Настройки</button></div>
+ <div class="shead"><button class="alt" id="fameBtn" type="button">Зал славы</button><button class="alt" id="homeMenu" type="button">Меню</button></div>
  
  <div id="fame" hidden></div>
- <button class="alt" id="instBtn" type="button" hidden>Установить на экран телефона</button>
  <p class="onl" id="onl" hidden></p>
  <p id="anNote" style="font-size:11px;color:var(--soft);margin:10px 0 0">Игра сохраняет обезличенную статистику партий без имён, чтобы улучшать баланс.</p>
 </div></div>
+<nav class="hnav" id="hnav" aria-label="Главный экран"><button class="on" data-h="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Главная</span></button><button data-h="fame"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 01-10 0zM7 6H4c0 3 1 4.500 3.500 5M17 6h3c0 3-1 4.500-3.500 5M12 14v4M8 20h8"/></svg><span>Рейтинг</span></button><button data-h="ban"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v17l-6-4-6 4zM9 8h6"/></svg><span>Награды</span></button><button data-h="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Меню</span></button></nav>
+<div class="ov" id="homov" hidden><div class="dlg" role="dialog" aria-label="Меню"><h2>Меню</h2><div id="hmsl"><button class="alt" id="quick" type="button">Быстрая партия <small>1 + 2 бота, 8 кругов</small></button><button class="alt" id="blitz" type="button">Блиц, 5 минут</button><button class="alt" id="tblBtn" type="button">Игроки за столом</button><button class="alt" id="rulesBtn" type="button">Правила</button><button class="alt" id="howBtn" type="button">Как играть</button><button type="button" class="alt" id="hwhat" aria-controls="hcard" aria-expanded="false">Что такое лиги?</button><button class="alt" id="setOptBtn" type="button">Настройки</button><a id="aboutGame" href="dealtown/index.html">Об игре</a><button class="alt" id="instBtn" type="button" hidden>На экран телефона</button></div>
+   <div class="hmore" id="hmore"><h3>Партия с ботами</h3>
+    <div class="row"><span></span><span>Названия компаний</span><select id="names"><option value="real" selected>Настоящие</option><option value="parody">Пародийные</option></select></div>
+    <div class="row len"><span></span><span>Длина партии</span><select id="rounds"><option value="-1">Блиц: 6 кругов, ~5 мин</option><option value="8">Быстрая: 8 кругов, ~12 мин</option><option value="12" selected>Обычная: 12 кругов, ~20 мин</option><option value="18">Долгая: 18 кругов, ~30 мин</option><option value="0">До банкротства</option></select></div>
+    <div class="row"><span></span><span>Кризисы рынка</span><label class="crl"><input type="checkbox" id="crisisOn" checked> <span id="crisisHint">раз в 8-10 кругов</span></label></div>
+   </div>
+<button type="button" class="alt hmx">Закрыть</button></div></div>
 <nav class="mnav" id="mnav"><button data-tab="field" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM8 8h8v8H8zM4 8h4M4 16h4M16 8h4M16 16h4M8 4v4M16 4v4M8 16v4M16 16v4"/></svg><span>Поле</span></button><button data-tab="firms"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V9l8-5 8 5v11zM9 20v-6h6v6M3 20h18"/></svg><span>Компании</span></button><button data-tab="players"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3.500 3.500 0 100-7 3.500 3.500 0 000 7zM2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 4.500a3.300 3.300 0 010 6.300M18 14.500c2.200.8 3.500 2.700 3.500 5.500"/></svg><span>Игроки</span></button><button data-tab="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Меню</span></button></nav>
 <button class="alt snd" id="sndBtn">Звук: вкл</button><button class="alt snd" id="paceBtn" type="button" title="Скорость партии: как быстро ходят боты">Темп: обычно</button><button class="alt snd" id="homeBtn" type="button" aria-label="На главную" title="Выйти на главный экран">На главную</button>
 <div class="ov" id="pickov" hidden></div>
