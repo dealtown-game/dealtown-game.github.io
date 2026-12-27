@@ -457,7 +457,7 @@ button{touch-action:manipulation}
 @media (orientation:portrait) and (max-width:700px), (max-width:600px) and (min-height:520.02px){
  #newsbar{position:fixed;left:8px;right:8px;bottom:calc(58px + env(safe-area-inset-bottom));width:auto;margin:0;padding:0 10px;box-shadow:0 -4px 14px #0008}
  #newsbar span{font-size:12.5px}
- body .turn.dock{bottom:calc(98px + env(safe-area-inset-bottom))}
+ body .turn.dock{bottom:calc(57px + env(safe-area-inset-bottom))}/* полосы новостей над нижней панелью нет */
  .wrap{padding-bottom:calc(var(--dock,150px) + 106px + env(safe-area-inset-bottom))}
  body:not([data-tab=field]) .wrap{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
  #newspop:not([hidden]){left:8px;right:8px;top:auto;transform:none;width:auto;bottom:calc(100px + env(safe-area-inset-bottom));max-height:min(70dvh,calc(100dvh - 112px))}
@@ -678,9 +678,9 @@ body.lite .spark{display:none}
 @media (orientation:portrait) and (max-width:700px),(max-width:600px) and (min-height:520.02px){
  /* поле единственный вид: сверху вниз поле, строка «Впереди» с карточкой, строка журнала, лист хода, новости и меню; страница не прокручивается. Полоса игроков здесь не нужна: деньги и соперники на вкладке «Игроки» */
  body:not(:empty) #psum{display:none}
- body:not(:empty) .wrap{--bw:min(100vw,max(210px,calc(100dvh - var(--dock,137px) - 161px - 112px - env(safe-area-inset-bottom))));padding-bottom:0}
+ body:not(:empty) .wrap{--bw:min(100vw,max(210px,calc(100dvh - var(--dock,137px) - 121px - 112px - env(safe-area-inset-bottom))));padding-bottom:0}
  body:not(:empty) .wrap .board{width:var(--bw);align-self:center}
- body:not(:empty) #ccard#ccard{flex:none;height:calc(100dvh - var(--dock,137px) - 161px - var(--bw) - env(safe-area-inset-bottom));min-height:96px}
+ body:not(:empty) #ccard#ccard{flex:none;height:calc(100dvh - var(--dock,137px) - 121px - var(--bw) - env(safe-area-inset-bottom));min-height:96px}
 }
 /* низкий экран: заголовок плотнее, чтобы строка владельца была видна без прокрутки */
 @media (orientation:portrait) and (max-width:700px) and (max-height:700px),(orientation:landscape) and (max-height:520px){
