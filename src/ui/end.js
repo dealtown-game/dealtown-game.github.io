@@ -6,7 +6,7 @@ import {endGame as endGameRules,resign as resignRules} from '../rules/debt.js';
 import {anSnap} from '../rules/actions.js';
 import {TITLES} from '../data/game.js';
 import {PLATFORM} from '../data/flags.js';
-import {platOffer,platNoAdsLine} from './platform.js';
+import {platOffer,platNoAdsLine,platOn} from './platform.js';
 import {fameGuest,fameGuestNew,fameGuestTok,fameRecord,fameCounted,fameOf} from '../state/fame.js';
 import {featSample} from '../rules/feats.js';
 import {medalsOf} from '../rules/medals.js';
@@ -59,7 +59,7 @@ export function over(){S.over=true;goalsFinish();$('askov').hidden=true;$('peek'
  /* награды (9р): жетоны и новые медали этой партии; на этом устройстве - свои строки (по сети только своя) */
  const gmark=NET.on?NET.code+':'+(S.gid||0):'',rew=(S.rows||[]).filter(row=>!NET.on||row.id===NET.me).map(row=>{const q=S.ps[row.id],nm=NET.on&&!NET.host?fameGuestNew(gmark):row.nm||[],ms=medalsOf(fameOf(q.name)).filter(m=>nm.includes(m.id)),gt=NET.on&&!NET.host&&fameGuestTok(gmark),tok=gt?gt.got:row.tok||0,cut=gt?gt.cut:!!row.cut;
   return'<div class="rew"><b>Награды'+((S.rows||[]).filter(x=>!NET.on||x.id===NET.me).length>1?': '+esc(q.name):'')+'</b><span class="rtk"><i class="coin"></i><b class="num">+'+tok+'</b> жетонов'+(cut?' <small>(суточный предел)</small>':'')+'</span>'+(ms.length?'<div class="pcm rmd">'+ms.map(m=>medalHtml(m,true)).join('')+'</div>':'')+'</div>'}).join('');
- const dbl=!NET.on&&!fameCounted(r)&&PLATFORM,titlesTop=fameCounted(r)?titles:'<p class="hint nolg">Партия с ботами: в лигу не засчитывается</p>',titlesOut=rew+(dbl?'<div id="rwDbl"></div>':'')+(PLATFORM?'<div id="rwAds"></div>':'');
+ const dbl=!NET.on&&!fameCounted(r)&&(PLATFORM||platOn()),titlesTop=fameCounted(r)?titles:'<p class="hint nolg">Партия с ботами: в лигу не засчитывается</p>',titlesOut=rew+(dbl?'<div id="rwDbl"></div>':'')+(PLATFORM?'<div id="rwAds"></div>':'');
  const room=!NET.on?'':(S.score?`<p class="rmsc">Счёт комнаты: <b>${S.score.map(x=>esc(x.name)+' '+x.n).join(' : ')}</b></p>`:'')+(NET.host?`<div class="rm"><p class="hint" id="rmSeats">${esc(hooks.netTable())}</p><select id="rmLen" aria-label="Длина новой партии">${[[BLITZ_MODE,'Блиц ('+BLITZ.rounds+' кругов)'],[8,'Быстрая (8 кругов)'],[18,'Полная (18 кругов)'],[0,'До банкротства']].map(([v,t])=>`<option value="${v}"${v===(NET.seats.rounds===0?0:isBlitz(NET.seats.rounds)?BLITZ_MODE:NET.seats.rounds<=12?8:18)?' selected':''}>${t}</option>`).join('')}</select><button class="gold" id="rmGo">Новая партия в этой комнате</button></div>`:'<p class="hint" id="rmWait">Ждём, пока ведущий начнёт новую партию.</p>');
  /* победитель, места, награды, картинка; внизу одна золотая кнопка, остальные того же роста */
  const win=r[0],mine=q=>NET.on?q.id===NET.me:!q.bot,

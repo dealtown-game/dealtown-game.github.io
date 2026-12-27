@@ -59,7 +59,7 @@ import {MQ,TP,TL,LS,STILL,myTurn,viewer,rentOfSafe} from './ui/common.js';
 import {drawHome} from './ui/home.js';
 import {COS,OPT,BAD,cosSave,sprite,tokPic,tokenOf,avatarNo,isTok,isFace,initial,facePic,piece,preloadGame,giveTokens,giveAvatars,heroNo,freeHero,pickToken,pickFace,drawSlots,drawOpts,autoOn} from './ui/cosmetics.js';
 import {PUBLIC_NAMES,NETWORK_ENABLED,PLATFORM} from './data/flags.js';
-import {platInit,platSound,platBeforeGame} from './ui/platform.js';
+import {platInit,siteAdsInit,platSound,platBeforeGame} from './ui/platform.js';
 import {cleanName} from './data/badwords.js';
 import {pauseInit} from './ui/pause.js';
 import {TRADE_LIMIT,PC,TOKEN_H,CAT,FIG_W,FACES,THEMES,TITLES,TITLE_TO,UT_X} from './data/game.js';
@@ -128,6 +128,7 @@ document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidd
 /* площадка: пауза при уходе из игры, звук и ходы возвращаются кнопкой «Продолжить» */
 if(PLATFORM){const n=document.getElementById('anNote');if(n)n.remove()}/* статистика на площадке не отправляется */
 if(PLATFORM)platInit({sndGet:()=>snd,sndSet:(v,keep)=>{snd=v;if(keep)sndSave(v);sndLabel();if(!v&&AC)AC.suspend().catch(()=>{});else if(v&&AC&&!document.hidden)AC.resume().catch(()=>{})},audioHold:()=>{if(AC)AC.suspend().catch(()=>{})},audioRelease:()=>{if(AC&&snd&&!document.hidden)AC.resume().catch(()=>{})}});
+siteAdsInit({audioHold:()=>{if(AC)AC.suspend().catch(()=>{})},audioRelease:()=>{if(AC&&snd&&!document.hidden)AC.resume().catch(()=>{})}});
 if(PLATFORM)pauseInit(()=>{if(AC)AC.suspend().catch(()=>{})},()=>{if(AC&&snd)AC.resume().catch(()=>{})});
 /* 9ц: кнопка темпа рядом со звуком: по нажатию Медленно, Обычно, Быстро по кругу */
 function paceLabel(){const b=document.getElementById('paceBtn');if(!b)return;const t='Темп: '+PACE_N[PACE.mode].toLowerCase();if(b.textContent!==t)b.textContent=t;b.setAttribute('aria-label','Скорость партии: '+PACE_N[PACE.mode].toLowerCase())}

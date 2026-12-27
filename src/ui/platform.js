@@ -9,7 +9,7 @@ import {langSet} from '../data/lang.js';
 import {interstitialWhy,rewardWhy,adCount} from '../state/adpolicy.js';
 import {cloud,cloudAttach} from '../state/cloud.js';
 import {rawGet,rawSet,rawDel} from '../state/storage.js';
-import {tokAdd} from '../state/tokens.js';
+import {tokAdd,tokLoad,TOKENS_DAY_CAP} from '../state/tokens.js';
 
 const st={on:false,api:null,busy:false,starts:0,lastInter:0,lastAt:0,lastKind:'',mine:false,noAds:false,holds:0};
 export const platOn=()=>st.on;
@@ -40,8 +40,9 @@ export function platBeforeGame(fn){if(!st.on||st.busy)return st.busy?undefined:f
 
 /* кнопка «Удвоить жетоны» на итогах партии с ботами: только если реклама доступна; награда только за просмотр до конца */
 export function platOffer(slot,tok){if(!st.on||!slot||!(tok>0))return;
+ if(TOKENS_DAY_CAP-tokLoad().dayGot<tok)return; /* суточный предел: обещанное на кнопке начислить нельзя, ролик не предлагаем */
  if(rewardWhy({available:isAvailable('rewarded'),now:Date.now(),lastAt:st.lastAt,lastKind:st.lastKind}))return;
- slot.innerHTML='<button type="button" class="alt" id="dblBtn">Удвоить жетоны (+'+tok+') за рекламу</button><p class="hint" id="dblMsg"></p>';
+ slot.innerHTML='<button type="button" class="alt" id="dblBtn">Удвоить жетоны (+'+tok+') за рекламу</button><p class="hint" id="dblMsg">'+(PLATFORM?'':'Ролик покажет Яндекс, он использует cookie. <a href="privacy/index.html" target="_blank" rel="noopener" style="color:inherit">Подробнее</a>')+'</p>';
  $('dblBtn').onclick=async()=>{const b=$('dblBtn');b.disabled=true;const ok=await wrapAd(showRewarded);st.lastAt=Date.now();st.lastKind='rewarded';
   if(ok){const got=tokAdd(tok);b.remove();$('dblMsg').textContent='Жетоны удвоены: +'+got+(got<tok?' (суточный предел)':'')}
   else{$('dblMsg').textContent='Реклама сейчас недоступна';b.disabled=false}}}
@@ -65,3 +66,5 @@ export function platInit(api){if(!PLATFORM||!GP.gp||st.on)return;st.on=true;st.a
  let wasOver=false;setInterval(()=>{gameplay(!!S&&!S.over&&!!$('setup')&&$('setup').hidden&&!NET.dead&&!st.busy);const o=!!S&&!!S.over;if(o&&!wasOver)cloud.flush();wasOver=o},400);
  cloudAttach();const save=()=>cloud.flush();document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});addEventListener('pagehide',save);
  drawNoAds();for(const id of ['optBtn','setOptBtn']){const o=$(id);if(o)o.addEventListener('click',drawNoAds)}}
+/* наш сайт: из всей связки нужна только реклама за награду (public/yads.js), и только когда в config.js вписаны номера блоков */
+export function siteAdsInit(api){if(PLATFORM||st.on)return;try{if(!window.__bmAds||!window.__bmAds.site)return}catch(e){return}st.on=true;st.api=api}

@@ -35,6 +35,8 @@ const platformPlugin = {
       return html
         // адрес нашего сайта, описание для поиска и превью площадке не нужны
         .replace(/<!--seo[\s\S]*?<!--\/seo-->/, '<title>Dealtown</title>')
+        // реклама Яндекса и страница о данных нужны только нашему сайту
+        .replace(/<!--ads-->[\s\S]*?<!--\/ads-->\s*/g, '')
         // вход площадки: SDK GamePush, сохранение, затем main.js (src/entry-platform.js)
         .replace('src="/src/main.js"', 'src="/src/entry-platform.js"')
         .replace(/<link rel="preconnect"[^>]*>/g, '')
@@ -48,11 +50,12 @@ const platformPlugin = {
   },
   closeBundle() {
     // config.js из корня не нужен: адрес и публичный ключ вписаны в index.html из окружения
-    for (const f of ['config.js', 'config.test.js']) rmSync(outDir + '/' + f, { force: true });
+    for (const f of ['config.js', 'config.test.js', 'yads.js']) rmSync(outDir + '/' + f, { force: true });
     // файлы для поисковиков относятся только к нашему сайту
     for (const f of ['robots.txt', 'sitemap.xml', 'googleb03b4ce7fe3a5038.html']) rmSync(outDir + '/' + f, { force: true });
     // админка живёт только на нашем сайте
     rmSync(outDir + '/admin', { recursive: true, force: true });
+    rmSync(outDir + '/privacy', { recursive: true, force: true });
   }
 };
 const platformPost = {

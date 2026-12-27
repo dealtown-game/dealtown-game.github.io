@@ -74,7 +74,7 @@
  
  <div id="fame" hidden></div>
  <p class="onl" id="onl" hidden></p>
- <p id="anNote" style="font-size:11px;color:var(--soft);margin:10px 0 0">Игра сохраняет обезличенную статистику партий без имён, чтобы улучшать баланс.</p>
+ <p id="anNote" style="font-size:11px;color:var(--soft);margin:10px 0 0">Игра сохраняет обезличенную статистику партий без имён, чтобы улучшать баланс.<!--ads--> <a href="privacy/index.html" style="color:inherit">О данных и cookie</a><!--/ads--></p>
 </div></div>
 <nav class="mnav" id="mnav"><button data-tab="field" class="on">Поле</button><button data-tab="players">Игроки</button><button data-tab="firms">Компании</button></nav>
 <button class="alt snd" id="sndBtn">Звук: вкл</button><button class="alt snd" id="paceBtn" type="button" title="Скорость партии: как быстро ходят боты">Темп: обычно</button><button class="alt snd" id="homeBtn" type="button" aria-label="На главную" title="Выйти на главный экран">На главную</button>
@@ -90,6 +90,7 @@
 try{if(document.referrer.indexOf('https://greg278974-maker.github.io/')!==0||localStorage.getItem('bm-moved')||localStorage.getItem('bm-fame')||localStorage.getItem('bm-save'))return;
 var d=JSON.parse(decodeURIComponent(h.slice(8)));Object.keys(d).forEach(function(k){if(/^bm-[a-z]{2,10}$/.test(k)&&typeof d[k]==='string')localStorage.setItem(k,d[k])});localStorage.setItem('bm-moved','1')}catch(e){}})()</script>
 <script src="config.js"></script>
+<!--ads--><script src="yads.js"></script><!--/ads-->
 <script>/* ?sb=test: тестовый проект Supabase из config.test.js (в git не входит, лежит в public/) */if(/[?&]sb=test(&|$)/.test(location.search))document.write('<script src="config.test.js"><\/script>')</script>
 <script type="module" src="/src/main.js"></script>
 </body></html>
