@@ -97,6 +97,10 @@ await t('Supabase: комната создаётся с host_uid, без host_to
  await s.create({code:'AB23',host_uid:'ПОДДЕЛКА',state:null,seats:{list:[]},version:1});await s.send('AB23',1,{t:'buy'});await s.update('AB23',{state:{},version:2});
  const row=f.calls.inserts.find(x=>x[0]==='rooms')[1];assert.equal(row.host_uid,'uid-1');assert.ok(!('host_token' in row));assert.ok(!('updated_at' in row));
  const mv=f.calls.inserts.find(x=>x[0]==='moves')[1];assert.deepEqual(Object.keys(mv).sort(),['action','room','seat']);assert.ok(!('updated_at' in f.calls.updates[0][1]))});
+await t('Supabase: просьба сесть и уход без места пишут число в seat (в базе столбец not null)',async()=>{
+ const f=fakeLib({});const s=SupabaseTransport({SUPABASE_URL:'u',SUPABASE_ANON_KEY:'k'},{lib:f.lib});
+ await s.send('AB23',null,{t:'sit',pid:1});await s.send('AB23',undefined,{t:'leave'});await s.send('AB23',2,{t:'buy'});
+ assert.deepEqual(f.calls.inserts.filter(x=>x[0]==='moves').map(x=>x[1].seat),[0,0,2])});
 await t('Supabase: ведущий получает uid из строки хода, а не из action; старые ходы пропускаются',async()=>{
  const st={top:[{id:5}],rows:[]};const f=fakeLib(st);const s=SupabaseTransport({SUPABASE_URL:'u',SUPABASE_ANON_KEY:'k'},{lib:f.lib});
  const got=[];await s.listen('AB23',{move:(a,uid)=>got.push([a.t,uid]),room(){},status(){},ver:()=>0});

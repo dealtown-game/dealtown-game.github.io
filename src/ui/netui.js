@@ -142,7 +142,7 @@ export async function netSit(room,code,pid,name){const t=netTransport(),uid=awai
   sit:{pid,a:{t:'sit',pid,name,skin:COS.slots[0],avatar:COS.faces[0],total:fameOf(name).total}}});
  netOpen('<h2>Садимся за стол</h2><p class="hint">Вы займёте место «'+esc(room.state.ps[pid].name)+'», как только закончится текущий ход.</p><p class="hint" id="netErr"></p><button class="alt" id="netBack">Отмена</button>');$('netBack').onclick=netSitCancel;
  await t.listen(code,{room:netRoom,status:netSetStatus,ver:()=>NET.ver,beat:netBeatSeen});NET.beatAt=Date.now();clearInterval(netSitT);netSitT=setInterval(netSitSend,4000);netSitSend()}
-function netSitSend(){if(!NET.sit)return clearInterval(netSitT);if(Date.now()-NET.beatAt>netStaleSit()*1000)return netSitFail('Стол закрылся: ведущий не отвечает.');NET.t.send(NET.code,null,NET.sit.a).catch(()=>{})}
+function netSitSend(){if(!NET.sit)return clearInterval(netSitT);if(Date.now()-NET.beatAt>netStaleSit()*1000)return netSitFail('Стол закрылся: ведущий не отвечает.');NET.t.send(NET.code,null,NET.sit.a).then(()=>netError(''),()=>{if(NET.sit)netError('Не получается связаться со столом, пробуем ещё раз.')})}
 export function netSitCancel(){if(NET.sit&&NET.t)NET.t.send(NET.code,null,{t:'leave'}).catch(()=>{});netLeave()}
 function netSitFail(text){netSitCancel();tablesOpen(text)}
 /* пока место не наше: проверяем по снимку, что бот ещё за столом */

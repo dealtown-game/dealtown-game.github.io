@@ -81,8 +81,8 @@ export function SupabaseTransport(cfg,deps){deps=deps||{};let db=null,ch=null,ti
    return old&&old.map(x=>({code:x.code,started:false,men:[],humans:x.humans|0,bots:0,open_seats:x.free_seats|0,round:0,rounds:0,blitz:false,seconds_left:x.seconds_left|0}))}catch(e){return null}},
   async onlinePlayers(){try{const d=await client();const r=await d.rpc('online_players');return r.error||typeof r.data!=='number'?null:r.data}catch(e){return null}},
   async saveState(c,patch){return t.update(c,patch)},
-  /* uid в строку хода ставит база из JWT (default auth.uid()); сами его не передаём */
-  async send(c,seat,action){const d=await client();must(await d.from('moves').insert({room:c,seat,action}))},
+  /* uid в строку хода ставит база из JWT (default auth.uid()); сами его не передаём. Столбец seat в базе обязателен (not null), а у того, кто ещё не сел, места нет: пишем 0, автора ведущий узнаёт по uid */
+  async send(c,seat,action){const d=await client();must(await d.from('moves').insert({room:c,seat:Number.isInteger(seat)?seat:0,action}))},
   /* основной канал realtime; раз в 2,5 с подстраховка запросом, если realtime молчит */
   async listen(c,h){const d=await client();clearInterval(timer);const seen=new Set();let cursor=0,busy=false;
    if(h.move&&Number.isInteger(h.since))cursor=h.since;
