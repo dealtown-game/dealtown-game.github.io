@@ -37,6 +37,8 @@ export function render(){const p=cur(),me=myTurn();hooks.saveGame();fxCollect();
   else if(c.t==='tax'){h+=`<b${c.amt>150?'':` data-s="${SHORT_EV['Роскошь']}"`}>${c.amt>150?'Налог':'Роскошь'}</b><small>−${fmt(c.amt)}</small>`}
   else if(CORNER[c.t]){const k=CORNER[c.t];h+=`<span class="cic">${hooks.iconSvg(c.t)}</span><b>${k.n}</b><small>${c.t==='go'?'+'+fmt(200):k.s}</small>`}
   else{const l=LB[c.t]||[c.n,''];h+=`<b${SHORT_EV[l[0]]?` data-s="${SHORT_EV[l[0]]}"`:''}>${l[0]}</b><small>${l[1]}</small>`}}
+  /* рисунок компании на клетке, как печать на ценной бумаге: public/assets/ui/art.svg */
+  if(c.g)h+=`<svg class="art" aria-hidden="true"><use href="assets/ui/art.svg#a${c.i}"/></svg>`;
   if(c.g)h+=o?`<small class="num pz rnt" style="--oc:${S.ps[o.o].col}">${o.m?'залог':'<i>аренда</i>'+hooks.cmoney(rentOfSafe(c.i)).replace('$','')}</small>`:`<small class="num pz" title="${fmt(buyCost(c.i))}">${hooks.cmoney(buyCost(c.i)).replace('$','')}</small>`;
   
   const ln=$('l'+c.i);if(ln){if(o){ln.className='lane own ls-'+side(c.i)+(side(c.i)==='l'||side(c.i)==='r'?' v':'')+(o.m?' mg':'');ln.style.background=S.ps[o.o].col;ln.style.setProperty('--oc',S.ps[o.o].col);ln.style.setProperty('--sc',g?g.c:'');ln.title=S.ps[o.o].name+(o.br?', домов: '+o.br:'');/* портрет владельца в полоске: сразу видно, чья клетка */ln.classList.toggle('hs',!!o.br);const f=MQ.matches?'':'<i class="of">'+facePic(avatarNo(S.ps[o.o]))+'</i>';if(ln._f!==f||(f&&!ln.firstChild)){ln._f=f;ln.innerHTML=f}}else{ln._f='';ln.className='lane ls-'+side(c.i)+(side(c.i)==='l'||side(c.i)==='r'?' v':'')+(['news','case','tax'].includes(c.t)?' sp sp-'+c.t:'');ln.style.background='';ln.style.setProperty('--oc','');ln.style.setProperty('--sc',g?g.c:'');ln.innerHTML='';ln.title=''}}
