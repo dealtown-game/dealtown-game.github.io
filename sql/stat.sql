@@ -128,6 +128,8 @@ begin
     'at', now(), 'from', d0, 'to', today,
     'now', (select count(distinct vid) from (select vid from stat.visits where last_at > now() - interval '5 minutes' and page = 'game'
             union all select vid from stat.games where last_at > now() - interval '5 minutes') q),
+    -- играют: партия не закончена, браузер подавал сигнал за 5 минут (раз в 2 минуты и на каждом круге)
+    'playing', (select count(distinct vid) from stat.games where status = 'playing' and last_at > now() - interval '5 minutes'),
     'visitors', (select count(distinct vid) from vi),
     'landing', (select count(distinct vid) from stat.visits where at >= t0 and page = 'landing'),
     'visits', (select count(*) from vi),

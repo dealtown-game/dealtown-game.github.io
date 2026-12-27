@@ -68,7 +68,7 @@ async function load(){const r=await fetch(C.SUPABASE_URL+'/rest/v1/rpc/stat_admi
  throw new Error(j.code==='PGRST202'?'В базе ещё нет статистики: выполните sql/stat.sql.':'Не удалось получить данные, попробуйте обновить.')}
 function screen(){$('login').hidden=!!ses;$('app').hidden=!ses}
 async function show(){screen();if(!ses)return;const me=++run;$('aerr').hidden=true;$('reload').disabled=true;
- try{const d=await load();if(me===run)draw(d)}catch(e){if(me!==run)return;if(e.auth){keep(null);screen();$('lerr').textContent='Вход устарел, войдите ещё раз.';$('lerr').hidden=false}
+ try{const d=await load();if(me===run)draw(d);mine()}catch(e){if(me!==run)return;if(e.auth){keep(null);screen();$('lerr').textContent='Вход устарел, войдите ещё раз.';$('lerr').hidden=false}
   else{$('aerr').textContent=e instanceof TypeError?'Нет связи с сервером.':e.message;$('aerr').hidden=false}}
  if(me===run)$('reload').disabled=false}
 /* ---- части страницы ---- */
@@ -96,7 +96,7 @@ const len=l=>l===-1?'Блиц':l===0?'До банкротства':l+' '+word(l,
 const ST={paid:'оплачено',refunded:'возврат',pending:'ожидает'};
 function draw(d){charts.length=0;const f=d.funnel,b=d.back,w=d.wins,wn=w.human+w.bot,A='var(--s1)',B='var(--s2)';
  const quit=d.quit.reduce((s,q)=>s+q.left+q.surrender,0);
- const tiles=[[num(d.now),'сейчас в игре'],[num(d.visitors),word(d.visitors,'человек зашёл','человека зашло','человек зашло')],[num(d.games),word(d.games,'партия начата','партии начато','партий начато')],[pct(d.finished,d.games),'партий доиграно'],[mins(d.med_sec),'обычная длина доигранной партии'],[pct(b.came,b.base),'вернулись на следующий день']];
+ const tiles=[[num(d.now),'открывали игру за 5 минут'],d.playing==null?[num(d.going),word(d.going,'партия идёт, ход был за полчаса','партии идут, ход был за полчаса','партий идёт, ход был за полчаса')]:[num(d.playing),word(d.playing,'человек играет сейчас','человека играют сейчас','человек играют сейчас')],[num(d.visitors),word(d.visitors,'человек зашёл','человека зашло','человек зашло')],[num(d.games),word(d.games,'партия начата','партии начато','партий начато')],[pct(d.finished,d.games),'партий доиграно'],[mins(d.med_sec),'обычная длина доигранной партии'],[pct(b.came,b.base),'вернулись на следующий день']];
  $('out').innerHTML=`<div class="tiles">${tiles.map(([v,t])=>`<div class="card"><div class="big"${/\d/.test(v)?'':' style="font-size:20px;line-height:38px"'}>${v}</div><small>${t}</small></div>`).join('')}</div><div class="grid">`+
  (d.days.length>1?card('Люди по дням','',columns(d.days,r=>day(r.d),[['Люди','people',A]],r=>`${day(r.d)}: <b>${num(r.people)}</b> чел.`),1)+
   card('Партии по дням','',columns(d.days.map(r=>({...r,rest:r.games-r.finished})),r=>day(r.d),[['Доиграны','finished',A],['Не доиграны','rest',B]],r=>`${day(r.d)}: доиграно <b>${num(r.finished)}</b> из <b>${num(r.games)}</b>`)+
@@ -118,6 +118,8 @@ $('seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;days=+b.dat
 $('login').onsubmit=async e=>{e.preventDefault();$('lerr').hidden=true;$('enter').disabled=true;
  try{await auth('password',{email:$('mail').value.trim(),password:$('pass').value});$('pass').value='';show()}catch(x){$('lerr').textContent=x instanceof TypeError?'Нет связи с сервером.':x.message;$('lerr').hidden=false}$('enter').disabled=false};
 $('reload').onclick=show;$('exit').onclick=()=>{run++;keep(null);$('out').innerHTML='';$('reload').disabled=false;screen()};
-$('nostat').checked=localStorage.getItem('bm-nostat')==='1';$('nostat').onchange=e=>e.target.checked?localStorage.setItem('bm-nostat','1'):localStorage.removeItem('bm-nostat');
+/* браузер хозяина не считается сразу после первого входа в админку; снятая галочка запоминается как 0 */
+function mine(){if(localStorage.getItem('bm-nostat')===null)localStorage.setItem('bm-nostat','1');$('nostat').checked=localStorage.getItem('bm-nostat')==='1'}
+$('nostat').checked=localStorage.getItem('bm-nostat')==='1';$('nostat').onchange=e=>localStorage.setItem('bm-nostat',e.target.checked?'1':'0');
 show();
 </script></body></html>

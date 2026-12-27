@@ -1,6 +1,7 @@
 /* Статистика для админки (admin/, sql/stat.sql): заходы, партии по кругам, ошибки. Без имён: браузер обозначен случайным номером.
    Модуль только смотрит на состояние партии раз в секунду и ничего в игре не меняет; любая неудача отправки молча пропускается.
-   Не пишет: площадка, автотесты, localhost (кроме window.BM_STAT_TEST) и браузер с отметкой bm-nostat (ставится в админке).
+   Не пишет: площадка, автотесты, localhost (кроме window.BM_STAT_TEST) браузер с отметкой bm-nostat (ставится в админке)
+   и вкладка, открытая по адресу с ?nostat: так заходим для проверок, до закрытия вкладки она не считается.
    main.js импортирует его первым, чтобы ловить ошибки остальных модулей. */
 import {S,NET} from '../state/store.js';
 import {PLATFORM} from '../data/flags.js';
@@ -9,8 +10,9 @@ import {rawGet,rawSet} from '../state/storage.js';
 
 const uuid=()=>{const b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;
  return Array.from(b,x=>x.toString(16).padStart(2,'0')).join('').replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/,'$1-$2-$3-$4-$5')};
+if(new URLSearchParams(location.search).has('nostat'))rawSet('bm-nostat','1','session');
 const cfg=window.BM_CONFIG||{},test=!!window.BM_STAT_TEST;
-const on=!PLATFORM&&!!cfg.SUPABASE_URL&&!!cfg.SUPABASE_ANON_KEY&&(test||!navigator.webdriver&&!/^(localhost|127\.|192\.168\.|\[::1\]|$)/.test(location.hostname))&&rawGet('bm-nostat')!=='1';
+const on=!PLATFORM&&!!cfg.SUPABASE_URL&&!!cfg.SUPABASE_ANON_KEY&&(test||!navigator.webdriver&&!/^(localhost|127\.|192\.168\.|\[::1\]|$)/.test(location.hostname))&&rawGet('bm-nostat')!=='1'&&rawGet('bm-nostat','session')!=='1';
 const device=()=>!matchMedia('(pointer:coarse)').matches?'pc':Math.min(screen.width,screen.height)<600?'phone':'tablet';
 const clip=(s,n)=>String(s||'').slice(0,n);
 let vid='',sid='',ver='';
@@ -65,4 +67,4 @@ if(on){
  const hide=()=>{if(!since)return;seen+=Date.now()-since;since=0;visit();try{sendGame(true)}catch(e){}};
  document.addEventListener('visibilitychange',()=>{if(document.hidden)hide();else if(!since)since=Date.now()});
  addEventListener('pagehide',hide);addEventListener('pageshow',()=>{if(!since&&!document.hidden)since=Date.now()});
- visit();setInterval(tick,1000);setInterval(()=>{if(since)visit()},120000)}
+ visit();setInterval(tick,1000);setInterval(()=>{if(!since)return;visit();try{if(g&&!g.s.over)sendGame(true)}catch(e){}},120000)}
