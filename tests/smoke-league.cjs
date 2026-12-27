@@ -1,5 +1,6 @@
 // Этап 16: карточка лиги и пояснение на главном экране: открывается, закрывается, не вызывает прокрутку; баннер и правила стола. node smoke-league.cjs [папка снимков]
 // Нужна сборка dist-test (node tests/build-test.js)
+const menuClick=require('./menu.cjs');
 const {chromium}=require('playwright-core');const http=require('http'),fs=require('fs'),path=require('path');
 const OUT=path.join(__dirname,'shots',process.argv[2]||'after16');fs.mkdirSync(OUT,{recursive:true});
 const D=path.join(__dirname,'..','dist-test'),M={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.woff2':'font/woff2'};
@@ -8,7 +9,15 @@ const s=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/index
  const scroll=p=>p.evaluate(()=>{const d=document.querySelector('.sdlg');return{dlg:d.scrollHeight>d.clientHeight+1,doc:document.documentElement.scrollHeight>innerHeight+1}});
  for(const [w,h] of [[1280,720],[1920,1080],[390,844],[360,740]]){
   const c=await b.newContext({viewport:{width:w,height:h},reducedMotion:'no-preference'});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-  await p.goto('http://localhost:'+s.address().port+'/');await p.waitForSelector('#hlg .hl');await p.waitForTimeout(700);const tag=w+'x'+h;
+  await p.goto('http://localhost:'+s.address().port+'/');await p.waitForSelector('#hlg .hl',{state:'attached'});await p.waitForTimeout(700);const tag=w+'x'+h;
+  /* телефон: ряда лиг на главном экране нет, все шесть с условиями в окне «Что такое лиги?» */
+  if(w<=600){const s0=await scroll(p);ok(!s0.dlg&&!s0.doc,tag+': главный экран без прокрутки',s0);
+   await menuClick(p,'#hwhat');await p.waitForTimeout(400);
+   const k=await p.evaluate(()=>{const e=document.getElementById('hcard'),r=e.getBoundingClientRect();return{t:e.innerText,n:e.querySelectorAll('.lgl li').length,cut:e.scrollHeight>e.clientHeight+1,in:r.top>=0&&r.bottom<=innerHeight+1&&r.left>=0&&r.right<=innerWidth+1}});
+   ok(/минимум два человека/.test(k.t)&&k.n===6&&!k.cut&&k.in,tag+': окно лиг целиком на экране, шесть лиг',k);
+   await p.screenshot({path:OUT+'/'+tag+'-card.png'});await p.click('#hcard .hcx');await p.waitForTimeout(150);
+   ok(await p.evaluate(()=>document.getElementById('hcard').hidden),tag+': крестик закрывает карточку');
+   ok(errs.length===0,tag+': ошибок консоли нет',errs);await c.close();continue}
   const s0=await scroll(p);ok(!s0.dlg&&!s0.doc,tag+': меню без прокрутки',s0);
   const fit=await p.evaluate(()=>{const m=document.querySelector('.hmid');return[m.scrollHeight,m.clientHeight]});ok(fit[0]<=fit[1]+1,tag+': содержимое центральной панели помещается',fit);
   const lg=await p.evaluate(()=>document.querySelectorAll('#hlg .hl').length);ok(lg===6,tag+': шесть лиг');
@@ -26,7 +35,7 @@ const s=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/index
   await p.keyboard.press('Escape');await p.waitForTimeout(150);ok(await p.evaluate(()=>document.getElementById('hcard').hidden),tag+': Esc закрывает карточку');
   await p.click('#hlg .hl:nth-child(3)');await p.click('#hlg .hl:nth-child(3)');await p.waitForTimeout(150);ok(await p.evaluate(()=>document.getElementById('hcard').hidden),tag+': повторный клик по лиге закрывает');
   /* пояснение */
-  await p.click('#hwhat');await p.waitForTimeout(300);const wt=await p.evaluate(()=>document.getElementById('hcard').innerText);
+  await menuClick(p,'#hwhat');await p.waitForTimeout(300);const wt=await p.evaluate(()=>document.getElementById('hcard').innerText);
   ok(/Что такое лиги/.test(wt)&&/минимум два человека/.test(wt)&&wt.split(/[.!?]/).filter(x=>x.trim()).length<=6,tag+': пояснение «Что такое лиги?»');
   const s2=await scroll(p);ok(!s2.dlg&&!s2.doc,tag+': с пояснением нет прокрутки',s2);await p.keyboard.press('Escape');
   /* главный акцент: одна золотая кнопка */

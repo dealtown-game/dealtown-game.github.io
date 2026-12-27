@@ -1,5 +1,6 @@
 // Главный экран (этап 9): три размера, три состояния (нет сохранения, есть сохранение, сборка с PLATFORM). Замеры прокрутки и перекрытий, скриншоты в tests/shots/after9.
 // node tests/shots-home.cjs [папка]; нужны dist-test и dist-test-platform (из корня: BM_TEST=1 VITE_PLATFORM=pikabu npx vite build --outDir dist-test-platform)
+const menuClick=require('./menu.cjs');
 const {chromium}=require('playwright-core');const http=require('http'),fs=require('fs'),path=require('path');
 const OUT=path.join(__dirname,'shots',process.argv[2]||'after9');fs.mkdirSync(OUT,{recursive:true});
 const M={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png'},P='/biznes-mir/';
@@ -13,7 +14,7 @@ const probe=()=>{const d=document.querySelector('.sdlg'),vis=e=>{if(!e)return fa
  for(const [w,h] of [[1920,1080],[1366,768],[1300,950],[768,1024],[390,844],[360,640]]){
   for(const st of ['новая','сохранение','platform']){const ctx=await b.newContext({viewport:{width:w,height:h}});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
    const port=(st==='platform'?sB:sA).address().port,url='http://localhost:'+port+P;
-   if(st==='сохранение'){await p.addInitScript(()=>localStorage.setItem('bm-anim',JSON.stringify({move:'o',dice:'o',build:'o'})));await p.goto(url);await p.click('#quick');await p.waitForSelector('.c',{state:'attached'});await p.waitForTimeout(1500);await p.reload()}
+   if(st==='сохранение'){await p.addInitScript(()=>localStorage.setItem('bm-anim',JSON.stringify({move:'o',dice:'o',build:'o'})));await p.goto(url);await menuClick(p,'#quick');await p.waitForSelector('.c',{state:'attached'});await p.waitForTimeout(1500);await p.reload()}
    else await p.goto(url);
    await p.waitForTimeout(600);await p.screenshot({path:OUT+`/${w}x${h}-${st}.png`});const r=await p.evaluate(probe);const wrapHidden=await p.evaluate(()=>getComputedStyle(document.querySelector('.wrap')).display==='none');await p.evaluate(()=>{document.getElementById('hmore').open=true});await p.waitForTimeout(150);const r2=await p.evaluate(probe);if(st==='новая')await p.screenshot({path:OUT+`/${w}x${h}-ещё.png`});r.moreScroll=r2.dlgScroll||r2.docScroll;r.moreOverlaps=r2.overlaps.length;r.wrapHidden=wrapHidden;
    const okp=r.wrapHidden&&!r.moreScroll&&!r.moreOverlaps&&!r.dlgScroll&&!r.docScroll&&r.mainButtons.length===1&&!r.overlaps.length&&!r.clippedText.length&&errs.length===0&&(st==='сохранение'?r.resume:!r.resume)&&(st==='platform'?(!r.net&&!r.tg):true);

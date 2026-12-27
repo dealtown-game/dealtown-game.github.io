@@ -1,4 +1,5 @@
 // 9р-2: сброс результата игрока из настроек. node tests/smoke-reset.cjs [папка снимков]
+const menuClick=require('./menu.cjs');
 const {chromium}=require('playwright-core');const http=require('http'),fs=require('fs'),path=require('path');
 const OUT=path.join(__dirname,'shots',process.argv[2]||'after9r2');fs.mkdirSync(OUT,{recursive:true});
 const dir=path.resolve(__dirname,'..','dist-test'),P='/biznes-mir/';const M={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.webp':'image/webp'};
@@ -10,7 +11,7 @@ for(const [w,h] of [[1300,950],[360,640]]){const p=await b.newPage({viewport:{wi
  const ls=k=>p.evaluate(k=>localStorage.getItem(k),k),fame=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('bm-fame')||'{}'));
  await p.evaluate(()=>{const e=document.getElementById('nm0');e.value='Тест';e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))});await p.waitForTimeout(200);
  ok(/Торговец/.test(await p.textContent('#hprof')),w+' до сброса на главном экране лига Торговец');
- await p.click('#setOptBtn');await p.waitForTimeout(200);
+ await menuClick(p,'#setOptBtn');await p.waitForTimeout(200);
  ok(await p.isVisible('#resetBtn')&&(await p.textContent('#resetBtn')).trim()==='Сбросить мой результат',w+' в настройках есть блок Данные и кнопка');
  ok(await p.evaluate(()=>{const b=document.getElementById('resetBtn');return b.classList.contains('alt')&&!b.classList.contains('gold')}),w+' кнопка вторичная');
  ok(await p.evaluate(()=>{const d=document.querySelector('#optov .dlg');return d.scrollHeight<=d.clientHeight+1}),w+' окно настроек без прокрутки');

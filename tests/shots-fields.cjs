@@ -1,4 +1,5 @@
 // Поля лиг (9ж): снимки в tests/shots/after9zh и проверка геометрии: все 48 клеток на плите, кубики и плашки в центре. node tests/shots-fields.cjs
+const menuClick=require('./menu.cjs');
 const {chromium}=require('playwright-core');const http=require('http'),fs=require('fs'),path=require('path');
 const OUT=path.join(__dirname,'shots',process.argv[2]||'after9z');fs.mkdirSync(OUT,{recursive:true});
 const M={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png'},P='/biznes-mir/';
@@ -9,7 +10,7 @@ const RING={x:.049,w:.902},IN={x:.167,w:.666},CEN={x:.177,w:.646};
 (async()=>{await new Promise(r=>srv.listen(0,r));const b=await chromium.launch({channel:'msedge'});let bad=0;
  for(const [w,h,l] of shots){const ctx=await b.newContext({viewport:{width:w,height:h}});const p=await ctx.newPage();const errs=[],f404=[];p.on('pageerror',e=>errs.push(e.message));p.on('response',r=>{if(r.status()>=400&&!/favicon/.test(r.url()))f404.push(r.url())});
   await p.addInitScript(()=>localStorage.setItem('bm-anim',JSON.stringify({move:'o',dice:'o',build:'o'})));
-  await p.goto('http://localhost:'+srv.address().port+P);await p.click('#quick');await p.waitForSelector('.c',{state:'attached'});
+  await p.goto('http://localhost:'+srv.address().port+P);await menuClick(p,'#quick');await p.waitForSelector('.c',{state:'attached'});
   await p.evaluate(L=>__t('S.league='+(L-1)+';render()'),l);await p.waitForTimeout(900);
   await p.evaluate(()=>__t('window.dispatchEvent(new Event("resize"))'));await p.waitForTimeout(500);
   const g=await p.evaluate(([RING,IN,CEN])=>{const bb=document.getElementById('board').getBoundingClientRect(),S0=bb.width/RING.w,X=bb.left-RING.x*S0,Y=bb.top-RING.x*S0,bg=getComputedStyle(document.getElementById('board'),'::before').backgroundImage;const rect=(a)=>({x0:X+a.x*S0,x1:X+(a.x+a.w)*S0,y0:Y+a.x*S0,y1:Y+(a.x+a.w)*S0});

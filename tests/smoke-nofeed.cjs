@@ -1,5 +1,6 @@
 // Этап 18б: режима «Лента» больше нет, поле единственный вид; строка «Впереди»; без прокрутки на 375x812, 360x640, 812x375. node smoke-nofeed.cjs [папка снимков]
 // Нужна сборка: node tests/build-test.js (dist-test)
+const menuClick=require('./menu.cjs');
 const {chromium}=require('playwright-core');const http=require('http'),fs=require('fs'),path=require('path');
 const R=path.join(__dirname,'..','dist-test'),P='/biznes-mir/',M={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.woff2':'font/woff2'};
 const OUT=path.join(__dirname,'shots',process.argv[2]||'after18b');fs.mkdirSync(OUT,{recursive:true});
@@ -12,7 +13,7 @@ s.listen(0,async()=>{const b=await chromium.launch({channel:'msedge'});
   /* старое значение режима в localStorage не должно ничего ломать */
   await p.addInitScript(([v])=>{localStorage.setItem('bm-view',v);localStorage.setItem('bm-anim',JSON.stringify({move:'o',dice:'o',build:'o'}));localStorage.setItem('bm-tut','1')},[old]);
   const T=c=>p.evaluate(x=>window.__t(x),c),tag=w+'x'+h+' (старый режим '+old+'): ';
-  await p.goto('http://localhost:'+s.address().port+P);if(await p.isVisible('#tblBtn'))await p.click('#tblBtn');await p.selectOption('#ty1','b');await p.selectOption('#ty2','b');if(await p.isVisible('#tblOk'))await p.click('#tblOk');await p.click('#go');
+  await p.goto('http://localhost:'+s.address().port+P);if(!await p.isVisible('#ty1'))await menuClick(p,'#tblBtn');await p.selectOption('#ty1','b');await p.selectOption('#ty2','b');if(await p.isVisible('#tblOk'))await p.click('#tblOk');await p.click('#go');
   await p.waitForSelector('#board .c',{state:'attached'});await p.waitForTimeout(600);
   ok(await p.evaluate(()=>!document.getElementById('tapeview')&&!document.getElementById('vsw')&&!document.getElementById('tape')&&!document.body.classList.contains('tape')),tag+'ленты и переключателя нет');
   ok(await p.evaluate(()=>{const r=document.getElementById('board').getBoundingClientRect();return r.width>150&&r.height>150}),tag+'поле показано');
@@ -30,12 +31,16 @@ s.listen(0,async()=>{const b=await chromium.launch({channel:'msedge'});
   const before=a&&a.names.join('|');let moved=false;
   for(let i=0;i<40&&!moved;i++){const r=await p.$('#acts [data-a="roll"]:not([disabled])');if(r){try{await r.click({timeout:1500})}catch(e){await p.waitForTimeout(300);continue}await p.waitForTimeout(2200);moved=true}else await p.waitForTimeout(250)}
   await p.evaluate(()=>{const m=document.getElementById('modal');if(!m.hidden){const k=m.querySelector('button');k&&k.click()}});await p.waitForTimeout(400);
-  const a2=await hasAhead();ok(moved&&a2&&a2.n===3&&a2.names.join('|')!==before,tag+'после хода строка «Впереди» обновилась',[before,a2&&a2.names]);
+  /* телефон вертикально: после хода в центре поля карточка клетки с фишкой, строка «Впереди» только перед броском */
+  const pt=h>w,cellShown=()=>p.evaluate(()=>{const q=window.__t('S.ps[S.turn].pos'),n=window.__t('cells['+q+'].n').split(' (')[0],z=t=>t.replace(/[\u00ad\s]/g,'').toLowerCase(),e=document.getElementById('ccard');return{n,t:e.innerText,ok:z(e.innerText).includes(z(n))||!!e.querySelector('.mc-roll')}});
+  if(pt){const c=await cellShown();ok(moved&&c.ok,tag+'после хода в центре карточка клетки',c)}
+  else{const a2=await hasAhead();ok(moved&&a2&&a2.n===3&&a2.names.join('|')!==before,tag+'после хода строка «Впереди» обновилась',[before,a2&&a2.names]);}
   const exp2=await T("JSON.stringify(S.ps.filter(q=>!q.bot).map(q=>[q.pos]))");
   /* ход бота */
-  for(let i=0;i<50;i++){const bt=await T("!!S&&S.ps[S.turn].bot&&!S.over");if(bt)break;await p.evaluate(()=>{const m=document.getElementById('modal');if(!m.hidden){const k=m.querySelector('button.gold,button');k&&k.click()}});const e=await p.$('#acts [data-a="end"]:not([disabled])');if(e)await e.click().catch(()=>{});const sk=await p.$('#acts [data-a="skip"]:not([disabled])');if(sk)await sk.click().catch(()=>{});await p.waitForTimeout(400)}
+  for(let i=0;i<50;i++){const bt=await T("!!S&&S.ps[S.turn].bot&&!S.over");if(bt)break;await p.evaluate(()=>{const m=document.getElementById('modal');if(!m.hidden){const k=m.querySelector('button.gold,button');k&&k.click()}});const e=await p.$('#acts [data-a="end"]:not([disabled])');if(e)await e.click().catch(()=>{});/* дубль даёт ещё бросок */const ro=await p.$('#acts [data-a="roll"]:not([disabled])');if(ro)await ro.click().catch(()=>{});const sk=await p.$('#acts [data-a="skip"]:not([disabled])');if(sk)await sk.click().catch(()=>{});await p.waitForTimeout(400)}
   await p.waitForTimeout(500);await noScroll(tag+'ход бота: ');
   ok(await T("!!S&&S.ps[S.turn].bot"),tag+'идёт ход бота',await T("JSON.stringify([S.turn,S.phase,S.msg,document.getElementById('acts').innerText])"));await p.screenshot({path:path.join(OUT,'bot-'+w+'x'+h+'.png')});
+  if(pt){const c=await cellShown();ok(c.ok,tag+'у бота в центре карточка его клетки',c)}else
   ok(await T("(()=>{const p=S.ps[S.turn],a=document.querySelector('#ccard .ahd');return !!a&&a.querySelectorAll('.ai').length===3})()"),tag+'у бота строка «Впереди» тоже показана');
   ok(await p.evaluate(()=>localStorage.getItem('bm-view')!==undefined),tag+'старая запись режима не мешает');
   ok(errs.length===0,tag+'консоль без ошибок',errs.slice(0,3));await ctx.close()}

@@ -1,4 +1,5 @@
 // Кризисы на экране: цена со скидкой во всех окнах, быстрый старт, партия ботов. node smoke-crisis.cjs (из папки tests)
+const menuClick=require('./menu.cjs');
 const {chromium}=require('playwright-core');const fs=require('fs'),path=require('path'),http=require('http');
 const ROOT=path.join(__dirname,'..'),DIST=path.join(ROOT,'dist-test');
 const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.webp':'image/webp'};
@@ -12,12 +13,12 @@ let bad=0;const ok=(c,m,x)=>{console.log((c?'ОК ':'СБОЙ ')+m+(c?'':' '+JSO
  const T=(p,c)=>p.evaluate(x=>window.__t(x),c);
 
  /* быстрый старт включает кризисы, даже если галка была снята, и не меняет сохранённый выбор */
- const Q=await open('0');await Q.click('#quick');await Q.waitForFunction(()=>window.__t('!!S'));
+ const Q=await open('0');await menuClick(Q,'#quick');await Q.waitForFunction(()=>window.__t('!!S'));
  ok(await T(Q,'S.crisisOn===true'),'быстрый старт: кризисы включены');
  ok(await Q.evaluate(()=>localStorage.getItem('bm-crisis'))==='0','быстрый старт: выбор игрока не переписан');
 
  /* бум стартапов: все цены свободной компании совпадают со списываемой */
- const A=await open(null);await A.click('#quick');await A.waitForFunction(()=>window.__t('!!S'));
+ const A=await open(null);await menuClick(A,'#quick');await A.waitForFunction(()=>window.__t('!!S'));
  const found=await T(A,`(()=>{S.turn=0;S.ps[0].bot=false;S.phase='end';for(let s=1;s<300;s++)for(let r=8;r<=10;r++){S.seed=s;S.round=r;render();const e=document.getElementById('crisis');if(e&&e.className.includes('cr-boom'))return true}return false})()`);
  ok(found,'нашли круг с бумом стартапов');
  await T(A,"S.own={};S.ps[0].cash=5000;S.ps[0].pos=1;S.phase='buy';S.offer=1;render()");

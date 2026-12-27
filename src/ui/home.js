@@ -8,6 +8,7 @@ import {fameOf} from '../state/fame.js';
 import {tokLoad} from '../state/tokens.js';
 import {stageOf,fmt} from '../rules/math.js';
 import {COS} from './cosmetics.js';
+import {PT} from './common.js';
 import {titleBar} from './titlebar.js';
 import {ava,crest,emblem,leagueLine} from './fame.js';
 import {animMode} from './anim.js';
@@ -25,10 +26,12 @@ export function leagueCard(i,tot){const open=tot>=TITLES[i][0],need=TITLES[i][0]
  const what=i===0?'Стартовая ступень зала славы.':'Ступень зала славы «'+TITLES[i][1]+'»: определяется накопленным капиталом.';
  const cond=i===0?'Открыта сразу.':open?'Открыта: накоплено '+fmt(tot)+' из '+fmt(TITLES[i][0])+'.':'Закрыта: нужно накопить '+fmt(TITLES[i][0])+', не хватает '+fmt(need)+'.';
  return{title:'Лига '+(i+1)+' · '+TITLES[i][1],what,cond,gives:LEAGUE_GIVES.replace('N',i+1),open}}
+/* на телефоне ряда лиг на главном экране нет: все шесть с условиями стоят в этом окне */
+function leagueRows(tot){return'<ul class="lgl">'+TITLES.map((x,i)=>'<li'+(tot>=x[0]?' class="on"':'')+'>'+emblem(i)+'<b>'+esc(x[1])+'</b><span>'+(i?'от '+fmt(x[0]):'сразу')+'</span></li>').join('')+'</ul>'}
 function drawCard(tot){const c=$('hcard');if(!c)return;if(view===-2){c.hidden=true;c.innerHTML='';return}
- if(view===-1)c.innerHTML='<button type="button" class="hcx" aria-label="Закрыть">×</button><h4>Что такое лиги?</h4><p>'+esc(LEAGUE_WHAT)+'</p>';
+ if(view===-1)c.innerHTML='<button type="button" class="hcx" aria-label="Закрыть">×</button><h4>Что такое лиги?</h4><p>'+esc(LEAGUE_WHAT)+'</p>'+(PT.matches?leagueRows(tot):'');
  else{const k=leagueCard(view,tot);c.innerHTML='<button type="button" class="hcx" aria-label="Закрыть">×</button><h4>'+(k.open?'':LOCK+' ')+esc(k.title)+'</h4><p>'+esc(k.what)+'</p><p><b>Условие.</b> '+esc(k.cond)+'</p><p><b>Что даёт.</b> '+esc(k.gives)+'</p>'}
- c.hidden=false;/* карточка встаёт над рядом лиг, на место баннера: лиги и кнопки запуска остаются видны и нажимаемы */const g=$('hlg'),room=g.getBoundingClientRect().top-12;c.style.maxHeight=Math.max(120,room)+'px';c.style.top=(g.offsetTop-6-c.offsetHeight)+'px';c.querySelector('.hcx').onclick=()=>cardSet(-2)}
+ c.hidden=false;/* карточка встаёт над рядом лиг, на место баннера: лиги и кнопки запуска остаются видны и нажимаемы */if(PT.matches){c.style.maxHeight=c.style.top=''}else{const g=$('hlg'),room=g.getBoundingClientRect().top-12;c.style.maxHeight=Math.max(120,room)+'px';c.style.top=(g.offsetTop-6-c.offsetHeight)+'px'}c.querySelector('.hcx').onclick=()=>cardSet(-2)}
 export function cardSet(v){view=v===view?-2:v;drawHome()}
 /* правила стола: число игроков, длина партии, пустые места */
 export function tableRules(types,roundsText,crisisOn){const h=types.filter(x=>x==='h').length,b=types.filter(x=>x==='b').length;

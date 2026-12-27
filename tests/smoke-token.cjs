@@ -1,4 +1,5 @@
 // 9т: фишка целиком внутри клетки (голова и кольцо), одинаковый размер. node tests/smoke-token.cjs [папка снимков]
+const menuClick=require('./menu.cjs');
 const {chromium}=require('playwright-core');const http=require('http'),fs=require('fs'),path=require('path');
 const OUT=path.join(__dirname,'shots',process.argv[2]||'after9t');fs.mkdirSync(OUT,{recursive:true});
 const dir=path.resolve(__dirname,'..','dist-test'),P='/biznes-mir/';const M={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.webp':'image/webp'};
@@ -7,7 +8,7 @@ const SETS=[[3,15,27,39],[9,20,33,44],[0,12,24,36],[5,18,30,42],[1,11,25,35],[13
 (async()=>{await new Promise(r=>srv.listen(0,r));const b=await chromium.launch({channel:'msedge'});let bad=0;const ok=(c,t)=>{console.log((c?'ОК ':'СБОЙ ')+t);if(!c)bad++};
 for(const [w,h,lgs] of [[1920,1080,[3]],[1600,900,[3]],[1300,950,[1,2,3,4,5,6]]]){const p=await b.newPage({viewport:{width:w,height:h}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
  await p.addInitScript(()=>localStorage.setItem('bm-anim',JSON.stringify({move:'o',dice:'o',build:'o'})));
- await p.goto('http://localhost:'+srv.address().port+P);await p.click('#quick');await p.waitForSelector('.c',{state:'attached'});await p.waitForTimeout(800);
+ await p.goto('http://localhost:'+srv.address().port+P);await menuClick(p,'#quick');await p.waitForSelector('.c',{state:'attached'});await p.waitForTimeout(800);
  for(const lg of lgs){const res=[];
   for(const set of SETS){
    await p.evaluate(([set,lg])=>{__t('S.league='+(lg-1));__t('S.own={};S.own[8]={o:1,br:2,m:0};S.own[20]={o:0,br:0,m:0};S.own[33]={o:2,br:3,m:0}');__t('S.ps.forEach((q,k)=>q.pos='+JSON.stringify(set)+'[k]);S.turn=0;S.phase="roll";render()');window.dispatchEvent(new Event('resize'))},[set,lg]);

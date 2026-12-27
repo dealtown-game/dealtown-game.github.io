@@ -1,4 +1,5 @@
 // 9н: рамка владельца замкнута, домик только при филиалах, фишки одного размера и внутри клетки. node tests/smoke-owner.cjs [папка снимков]
+const menuClick=require('./menu.cjs');
 const {chromium}=require('playwright-core');const http=require('http'),fs=require('fs'),path=require('path');
 const OUT=path.join(__dirname,'shots',process.argv[2]||'after9n');fs.mkdirSync(OUT,{recursive:true});
 const dir=path.resolve(__dirname,'..','dist-test'),P='/biznes-mir/';const M={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.webp':'image/webp'};
@@ -6,7 +7,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];u=u.slice(P.length
 (async()=>{await new Promise(r=>srv.listen(0,r));const b=await chromium.launch({channel:'msedge'});let bad=0;const ok=(c,t)=>{console.log((c?'ОК ':'СБОЙ ')+t);if(!c)bad++};
 for(const [w,h] of [[1920,1080],[1600,900],[1300,950]]){const p=await b.newPage({viewport:{width:w,height:h}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
  await p.addInitScript(()=>localStorage.setItem('bm-anim',JSON.stringify({move:'o',dice:'o',build:'o'})));
- await p.goto('http://localhost:'+srv.address().port+P);await p.click('#quick');await p.waitForSelector('.c',{state:'attached'});
+ await p.goto('http://localhost:'+srv.address().port+P);await menuClick(p,'#quick');await p.waitForSelector('.c',{state:'attached'});
  await p.evaluate(()=>{const C=__t('cells.map(c=>({n:c.n,t:c.t,i:c.i}))'),find=n=>C.find(c=>c.n&&c.n.startsWith(n)).i;const J=find('Джойстик'),K=find('Кристалл');
   __t('S.league=2');__t('S.own={};'+[[J,0,3],[K,1,5],[find('Надёжа'),0,0],[find('Мудрец'),2,1],[find('Френдзона'),1,2],[find('Вольтаж'),0,4],[find('Чемодан'),1,0],[find('Бодрое'),2,3]].map(([i,o,br])=>'S.own['+i+']={o:'+o+',br:'+br+',m:0}').join(';'));
   __t('S.ps.forEach((q,k)=>q.pos=['+[12,J,12,36]+'][k]);S.turn=0;S.phase="roll";render()');window.dispatchEvent(new Event('resize'))});

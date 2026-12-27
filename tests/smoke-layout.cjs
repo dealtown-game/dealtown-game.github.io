@@ -1,4 +1,5 @@
 // Дымовой тест раскладки и ленты: dist-test на /biznes-mir/, десктоп и 390x844, ход по ленте, телепорт, Старт, поворот и смена размера, темы Ночь и Макет.
+const menuClick=require('./menu.cjs');
 const {chromium}=require('playwright-core');const http=require('http'),fs=require('fs'),path=require('path');
 const R=path.join(__dirname,'..','dist-test'),P='/biznes-mir/',M={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.webp':'image/webp'};
 const s=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(!u.startsWith(P)){r.statusCode=404;return r.end()}u=u.slice(P.length-1);if(u==='/')u='/index.html';const f=R+u;if(!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.statusCode=404;return r.end()}r.setHeader('content-type',M[path.extname(f)]||'application/octet-stream');fs.createReadStream(f).pipe(r)});
@@ -9,7 +10,7 @@ s.listen(0,async()=>{const b=await chromium.launch({channel:'msedge'});
   p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()==='error'&&!/Failed to load/.test(m.text())&&errs.push(m.text()));
   await p.addInitScript(t=>{localStorage.setItem('bm-theme',t)},th);
   const T=c=>p.evaluate(x=>window.__t(x),c);const tag=w+'x'+h+' '+th+': ';
-  await p.goto('http://localhost:'+s.address().port+P);if(await p.isVisible('#tblBtn'))await p.click('#tblBtn');await p.selectOption('#ty1','b');await p.selectOption('#ty2','b');if(await p.isVisible('#tblOk'))await p.click('#tblOk');await p.click('#go');
+  await p.goto('http://localhost:'+s.address().port+P);if(!await p.isVisible('#ty1'))await menuClick(p,'#tblBtn');await p.selectOption('#ty1','b');await p.selectOption('#ty2','b');if(await p.isVisible('#tblOk'))await p.click('#tblOk');await p.click('#go');
   await p.waitForSelector('#board .c',{state:'attached'});
   ok(await p.locator('#board .c').count()>=40,tag+'поле построено',await p.locator('#board .c').count());
   if(mob){ok(await p.evaluate(()=>!document.getElementById('tapeview')&&!document.body.classList.contains('tape')),tag+'ленты нет, поле единственный вид')}

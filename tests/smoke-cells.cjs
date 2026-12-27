@@ -1,4 +1,5 @@
 // 9л: фишки и домики не заходят на название, цену и подпись «аренда»; размер названия на 1920x1080 не меньше 13 px. node tests/smoke-cells.cjs [папка снимков]
+const menuClick=require('./menu.cjs');
 const {chromium}=require('playwright-core');const http=require('http'),fs=require('fs'),path=require('path');
 const OUT=path.join(__dirname,'shots',process.argv[2]||'after9l');fs.mkdirSync(OUT,{recursive:true});
 const dir=path.resolve(__dirname,'..','dist-test'),P='/biznes-mir/';const M={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.webp':'image/webp'};
@@ -7,7 +8,7 @@ const LEAGUES=(process.env.LG||'1,3,4').split(',').map(Number);
 (async()=>{await new Promise(r=>srv.listen(0,r));const b=await chromium.launch({channel:'msedge'});let bad=0;const ok=(c,t)=>{console.log((c?'ОК ':'СБОЙ ')+t);if(!c)bad++};
 for(const [w,h] of [[1920,1080],[1300,950]]){for(const lg of (w===1920?LEAGUES:[LEAGUES[0]])){const p=await b.newPage({viewport:{width:w,height:h}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
  await p.addInitScript(()=>localStorage.setItem('bm-anim',JSON.stringify({move:'o',dice:'o',build:'o'})));
- await p.goto('http://localhost:'+srv.address().port+P);await p.click('#quick');await p.waitForSelector('.c',{state:'attached'});
+ await p.goto('http://localhost:'+srv.address().port+P);await menuClick(p,'#quick');await p.waitForSelector('.c',{state:'attached'});
  const res=[];
  for(const scen of [0,1]){
   await p.evaluate(([lg,scen])=>{const C=__t('cells.map(c=>({n:c.n,t:c.t,i:c.i}))'),find=n=>C.find(c=>c.n&&c.n.startsWith(n)).i;const J=find('Джойстик'),K=find('Кристалл'),Nw=C.find(c=>c.t==='news').i;

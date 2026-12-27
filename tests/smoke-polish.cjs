@@ -1,4 +1,5 @@
 // 9ф: подпись изменения денег в карточке игрока, названия медалей в окне наград целиком. node tests/smoke-polish.cjs [папка снимков]
+const menuClick=require('./menu.cjs');
 const {chromium}=require('playwright-core');const http=require('http'),fs=require('fs'),path=require('path');
 const OUT=path.join(__dirname,'shots',process.argv[2]||'after9f');fs.mkdirSync(OUT,{recursive:true});
 const dir=path.resolve(__dirname,'..','dist-test'),P='/biznes-mir/';const M={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.webp':'image/webp'};
@@ -6,7 +7,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];u=u.slice(P.length
 (async()=>{await new Promise(r=>srv.listen(0,r));const b=await chromium.launch({channel:'msedge'});let bad=0;const ok=(c,t)=>{console.log((c?'ОК ':'СБОЙ ')+t);if(!c)bad++};
 const open=async(w,h)=>{const p=await b.newPage({viewport:{width:w,height:h}});p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));
  await p.addInitScript(()=>localStorage.setItem('bm-anim',JSON.stringify({move:'f',dice:'f',build:'f'})));
- await p.goto('http://localhost:'+srv.address().port+P);await p.waitForSelector('#nm0',{state:'attached'});await p.click('#quick');await p.waitForSelector('.c',{state:'attached'});await p.waitForTimeout(900);return p};
+ await p.goto('http://localhost:'+srv.address().port+P);await p.waitForSelector('#nm0',{state:'attached'});await menuClick(p,'#quick');await p.waitForSelector('.c',{state:'attached'});await p.waitForTimeout(900);return p};
 const T=(p,c)=>p.evaluate(x=>window.__t(x),c);
 /* 1. подпись денег */
 for(const [w,h] of [[1300,950],[1600,900],[1920,1080]]){const p=await open(w,h);

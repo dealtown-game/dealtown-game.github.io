@@ -1,4 +1,5 @@
 // 9к: поле целиком в окне без прокрутки (широкий режим). node tests/smoke-fit.cjs [папка снимков]
+const menuClick=require('./menu.cjs');
 const {chromium}=require('playwright-core');const http=require('http'),fs=require('fs'),path=require('path');
 const OUT=path.join(__dirname,'shots',process.argv[2]||'after9k');fs.mkdirSync(OUT,{recursive:true});
 const dir=path.resolve(__dirname,'..','dist-test'),P='/biznes-mir/';const M={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.webp':'image/webp'};
@@ -7,7 +8,7 @@ const SZ=process.env.SZ?process.env.SZ.split(';').map(s=>s.split('x').map(Number
 (async()=>{await new Promise(r=>srv.listen(0,r));const b=await chromium.launch({channel:'msedge'});let bad=0;const ok=(c,t)=>{console.log((c?'ОК ':'СБОЙ ')+t);if(!c)bad++};
 for(const [w,h] of SZ){const p=await b.newPage({viewport:{width:w,height:h}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
  await p.addInitScript(()=>localStorage.setItem('bm-anim',JSON.stringify({move:'o',dice:'o',build:'o'})));
- await p.goto('http://localhost:'+srv.address().port+P);await p.click('#quick');await p.waitForSelector('.c',{state:'attached'});
+ await p.goto('http://localhost:'+srv.address().port+P);await menuClick(p,'#quick');await p.waitForSelector('.c',{state:'attached'});
  await p.evaluate(()=>__t('S.turn=0;S.first=0;S.phase="roll";render()'));await p.waitForTimeout(700);
  const r=await p.evaluate(()=>{const de=document.documentElement,b=document.getElementById('board').getBoundingClientRect(),acts=[...document.querySelectorAll('#acts button')].map(e=>e.getBoundingClientRect()),log=document.getElementById('log').getBoundingClientRect(),mid=document.querySelector('.mid'),pic=document.getElementById('board');
   const inV=q=>q.left>=-1&&q.top>=-1&&q.right<=innerWidth+1&&q.bottom<=innerHeight+1;

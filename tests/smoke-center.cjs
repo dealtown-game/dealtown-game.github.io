@@ -1,4 +1,5 @@
 // 9у: центр поля, журнал слева, таймер хода. node tests/smoke-center.cjs [папка снимков]
+const menuClick=require('./menu.cjs');
 const {chromium}=require('playwright-core');const http=require('http'),fs=require('fs'),path=require('path');
 const OUT=path.join(__dirname,'shots',process.argv[2]||'after9u');fs.mkdirSync(OUT,{recursive:true});
 const dir=path.resolve(__dirname,'..','dist-test'),P='/biznes-mir/';const M={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.webp':'image/webp'};
@@ -6,7 +7,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];u=u.slice(P.length
 (async()=>{await new Promise(r=>srv.listen(0,r));const b=await chromium.launch({channel:'msedge'});let bad=0;const ok=(c,t)=>{console.log((c?'ОК ':'СБОЙ ')+t);if(!c)bad++};
 const start=async(w,h)=>{const p=await b.newPage({viewport:{width:w,height:h}});p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));
  await p.addInitScript(()=>localStorage.setItem('bm-anim',JSON.stringify({move:'o',dice:'o',build:'o'})));
- await p.goto('http://localhost:'+srv.address().port+P);await p.click('#quick');await p.waitForSelector('.c',{state:'attached'});await p.waitForTimeout(900);return p};
+ await p.goto('http://localhost:'+srv.address().port+P);await menuClick(p,'#quick');await p.waitForSelector('.c',{state:'attached'});await p.waitForTimeout(900);return p};
 const R=`const R=s=>{const e=document.querySelector(s);if(!e||!e.getClientRects().length)return null;const q=e.getBoundingClientRect();return{l:q.left,t:q.top,r:q.right,b:q.bottom}};const hit=(a,b)=>a&&b&&Math.min(a.r,b.r)-Math.max(a.l,b.l)>.5&&Math.min(a.b,b.b)-Math.max(a.t,b.t)>.5;`;
 for(const [w,h] of [[1300,950],[1600,900],[1920,1080]]){const p=await start(w,h);
  for(const who of ['human','bot']){

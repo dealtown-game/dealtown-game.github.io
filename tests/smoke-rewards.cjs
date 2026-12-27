@@ -1,4 +1,5 @@
 // 9р: награды (жетоны, подвиговые медали) в итоге партии, профиле, карточке и на главном экране. node tests/smoke-rewards.cjs [папка снимков]
+const menuClick=require('./menu.cjs');
 const {chromium}=require('playwright-core');const http=require('http'),fs=require('fs'),path=require('path');
 const OUT=path.join(__dirname,'shots',process.argv[2]||'after9r');fs.mkdirSync(OUT,{recursive:true});
 const dir=path.resolve(__dirname,'..','dist-test'),P='/biznes-mir/';const M={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.webp':'image/webp'};
@@ -12,7 +13,7 @@ for(const [w,h] of [[1300,950],[360,640]]){
  const T=(p,c)=>p.evaluate(x=>window.__t(x),c);
  /* A. партия с ботами: 10 жетонов, победа над ботом, лига не меняется */
  let p=await start();ok(/0\s*жетонов/.test(await p.textContent('#hprof')),w+' главный экран: баланс жетонов 0');
- await p.click('#quick');await p.waitForSelector('.c',{state:'attached'});await p.waitForTimeout(800);
+ await menuClick(p,'#quick');await p.waitForSelector('.c',{state:'attached'});await p.waitForTimeout(800);
  await T(p,'S.ps[0].cash=99999;S.limit=12;over()');await p.waitForTimeout(700);
  let txt=await p.textContent('#mbody');ok(/Награды/.test(txt)&&/\+10/.test(txt)&&/жетонов/.test(txt),w+' итог с ботами: награда +10 жетонов');
  ok(/Партия с ботами: в лигу не засчитывается/.test(txt),w+' итог с ботами: строка про лигу осталась');
@@ -23,7 +24,7 @@ for(const [w,h] of [[1300,950],[360,640]]){
  ok(JSON.parse(await p.evaluate(()=>localStorage.getItem('bm-tokens'))).n===10,w+' bm-tokens: 10 жетонов с подписью');
  ok(p.errs.length===0,w+' A: ошибок консоли нет '+p.errs.join('; '));await p.close();
  /* B. два человека и бот: 30 жетонов, подвиги, новые медали подвигов */
- p=await start();await p.click('#quick');await p.waitForSelector('.c',{state:'attached'});await p.waitForTimeout(800);
+ p=await start();await menuClick(p,'#quick');await p.waitForSelector('.c',{state:'attached'});await p.waitForTimeout(800);
  await T(p,"S.ps[1].bot=false;S.ps[0].cash=99999;S.limit=12;S.an.mono={'0:g1':1,'0:g2':1};S.an.b5={3:0};S.an.min={0:40,1:500};S.an.st[0].trades=0;over()");await p.waitForTimeout(700);
  txt=await p.textContent('#mbody');ok(/\+30/.test(txt)||/\+12/.test(txt),w+' итог двух людей: награда жетонами');
  f=await p.evaluate(()=>JSON.parse(localStorage.getItem('bm-fame')||'{}')['тест']);
@@ -33,7 +34,7 @@ for(const [w,h] of [[1300,950],[360,640]]){
  /* профиль и карточка */
  await p.click('#again');await p.waitForTimeout(400);
  ok(/42\s*жетонов/.test(await p.textContent('#hprof')),w+' главный экран: баланс 42 (30 победителю и 12 второму человеку на одном устройстве)');
- await p.click('#quick');await p.waitForSelector('.c',{state:'attached'});await p.waitForTimeout(800);
+ await menuClick(p,'#quick');await p.waitForSelector('.c',{state:'attached'});await p.waitForTimeout(800);
  await T(p,'S.ps[1].bot=false;profile()');await p.waitForTimeout(300);
  txt=await p.textContent('#mbody');ok(/жетонов/.test(txt)&&await p.evaluate(()=>!!document.querySelector('#mbody .pcm.pcf .mdl')),w+' профиль: жетоны и строка подвигов');
  ns=await noScroll(p);ok(ns.s&&ns.inside,w+' профиль без прокрутки ('+ns.c+'/'+ns.h+')');await p.screenshot({path:OUT+'/'+w+'-3-профиль.png'});

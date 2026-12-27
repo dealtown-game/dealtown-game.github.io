@@ -1,4 +1,5 @@
 // 9д: окно «Новости рынка» целиком в окне и сверху всех плашек; кубики в броске не заходят на строку «Лидер» и полосу кругов. node tests/smoke-news.cjs [папка снимков]
+const menuClick=require('./menu.cjs');
 const {chromium}=require('playwright-core');const http=require('http'),fs=require('fs'),path=require('path');
 const OUT=path.join(__dirname,'shots',process.argv[2]||'after9d');fs.mkdirSync(OUT,{recursive:true});
 const dir=path.resolve(__dirname,'..','dist-test'),P='/biznes-mir/';const M={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.webp':'image/webp'};
@@ -6,7 +7,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];u=u.slice(P.length
 (async()=>{await new Promise(r=>srv.listen(0,r));const b=await chromium.launch({channel:'msedge'});let bad=0;const ok=(c,t)=>{console.log((c?'ОК ':'СБОЙ ')+t);if(!c)bad++};
 for(const [w,h] of [[1920,1080],[1366,768],[1300,950],[768,1024],[360,640]]){const p=await b.newPage({viewport:{width:w,height:h}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
  await p.addInitScript(()=>localStorage.setItem('bm-anim',JSON.stringify({move:'o',dice:'o',build:'o'})));
- await p.goto('http://localhost:'+srv.address().port+P);if(w<=600){await p.click('#tblBtn').catch(()=>{});await p.click('#tblOk').catch(()=>{})}await p.click('#quick');await p.waitForSelector('.c',{state:'attached'});
+ await p.goto('http://localhost:'+srv.address().port+P);if(w<=600){await menuClick(p,'#tblBtn').catch(()=>{});await p.click('#tblOk').catch(()=>{})}await menuClick(p,'#quick');await p.waitForSelector('.c',{state:'attached'});
  for(const n of [3,40]){await p.evaluate(n=>__t("S.rotNews={id:(S.rotNews?S.rotNews.id:0)+1,list:Array.from({length:"+n+"},(_,k)=>({i:1,text:'Смена состава: Компания '+k+' выходит на поле вместо Старой (отрасль Еда)'}))};render()"),n);await p.waitForTimeout(400);
   const r=await p.evaluate(()=>{const e=document.getElementById('rotnews'),q=e.getBoundingClientRect(),pts=[[.5,.02],[.5,.5],[.1,.5],[.9,.98]].map(([x,y])=>{const t=document.elementFromPoint(q.left+q.width*x,q.top+Math.min(q.height-1,q.height*y));return !!t&&e.contains(t)});return{hidden:e.hidden,inside:q.left>=0&&q.top>=0&&q.right<=innerWidth&&q.bottom<=innerHeight,top:pts[0],all:pts.every(Boolean),scroll:e.scrollHeight>e.clientHeight,h:Math.round(q.height)}});
   ok(!r.hidden&&r.inside&&r.all,w+'x'+h+' окно новостей ('+n+' строк) внутри окна, ничем не перекрыто, высота '+r.h+(r.scroll?', прокрутка внутри':''));if(n===3)await p.screenshot({path:OUT+'/'+w+'x'+h+'-news.png'})}

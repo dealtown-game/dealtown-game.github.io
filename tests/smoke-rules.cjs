@@ -1,4 +1,5 @@
 // Этап 11б: окно «Правила» (7 разделов), справка «Как играть», пояснения к кнопкам. node tests/smoke-rules.cjs [папка снимков]
+const menuClick=require('./menu.cjs');
 const {chromium}=require('playwright-core');const http=require('http'),fs=require('fs'),path=require('path');
 const OUT=path.join(__dirname,'shots',process.argv[2]||'after11b');fs.mkdirSync(OUT,{recursive:true});
 const dir=path.resolve(__dirname,'..','dist-test'),P='/biznes-mir/';const M={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.webp':'image/webp'};
@@ -9,7 +10,7 @@ for(const [w,h,touch] of [[1300,950,false],[390,844,true]]){
  const c=await b.newContext({viewport:{width:w,height:h},hasTouch:touch});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error'&&!/favicon|404/.test(m.text()))errs.push(m.text())});
  await p.goto('http://localhost:'+srv.address().port+P);await p.waitForSelector('#nm0',{state:'attached'});await p.waitForTimeout(500);
  ok(await p.evaluate(()=>!document.getElementById('rules')),w+' старого абзаца #rules в странице нет');
- if(w>600)await p.click('#rulesBtn');else{await p.click('#hmore summary').catch(()=>{});await p.click('#rulesBtn').catch(()=>{})}
+ if(w>600)await menuClick(p,'#rulesBtn');else{await p.click('#hmore summary').catch(()=>{});await menuClick(p,'#rulesBtn').catch(()=>{})}
  if(!(await p.isVisible('#pickov .dlg'))){await p.evaluate(()=>document.getElementById('rulesBtn').click())}await p.waitForTimeout(200);
  const info=await p.evaluate(()=>{const d=document.querySelector('#pickov .dlg'),l=d.querySelector('.rl'),ds=[...d.querySelectorAll('details')];return{n:ds.length,open:ds.filter(x=>x.open).length,h:d.querySelector('h2').textContent,sum:ds.map(x=>x.querySelector('summary').textContent),len:ds.map(x=>x.querySelector('p').textContent.length),dlgScroll:d.scrollHeight>d.clientHeight+1,listScroll:l.scrollHeight>l.clientHeight+1,again:!!d.querySelector('#tutAgain'),inside:(()=>{const r=d.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight+1&&r.left>=0&&r.right<=innerWidth+1})()}});
  ok(info.h==='Правила'&&info.n===7,w+' окно «Правила»: 7 разделов: '+info.sum.join(' | '));
@@ -24,11 +25,11 @@ for(const [w,h,touch] of [[1300,950,false],[390,844,true]]){
  ok(await p.evaluate(()=>localStorage.getItem('bm-tut'))===null,w+' «Показать обучение заново» снимает флаг bm-tut');
  await p.click('#pickov [data-x]');
  /* справка в «Ещё» */
- await p.click('#hmore summary').catch(()=>{});if(!(await p.isVisible('#howBtn')))await p.evaluate(()=>{document.getElementById('hmore').open=true});await p.click('#howBtn');await p.waitForTimeout(150);
+ await p.click('#hmore summary').catch(()=>{});if(!(await p.isVisible('#howBtn')))await p.evaluate(()=>{document.getElementById('hmore').open=true});await menuClick(p,'#howBtn');await p.waitForTimeout(150);
  const how=await p.evaluate(()=>{const d=document.querySelector('#pickov .dlg');return{h:d.querySelector('h2').textContent,n:d.querySelectorAll('.rl p').length,scroll:d.scrollHeight>d.clientHeight+1}});
  ok(how.h==='Как играть'&&how.n===7&&!how.scroll,w+' справка «Как играть»: 7 пунктов, без прокрутки окна');await p.screenshot({path:OUT+'/'+w+'-how.png'});await p.click('#pickov [data-x]');
  /* пояснения к кнопкам */
- await p.click('#quick');await p.waitForTimeout(500);await T(p,'(()=>{S.ps.forEach(q=>{q.cash=60000});const g=OWN.filter(i=>cells[i].g==="g1");S.own[g[0]]={o:0,br:0};S.own[g[1]]={o:0,br:0};S.own[OWN.find(i=>cells[i].g==="g3")]={o:0,br:0,m:1};S.phase="roll";S.turn=0;hooks.render()})()');await p.waitForTimeout(300);
+ await menuClick(p,'#quick');await p.waitForTimeout(500);await T(p,'(()=>{S.ps.forEach(q=>{q.cash=60000});const g=OWN.filter(i=>cells[i].g==="g1");S.own[g[0]]={o:0,br:0};S.own[g[1]]={o:0,br:0};S.own[OWN.find(i=>cells[i].g==="g3")]={o:0,br:0,m:1};S.phase="roll";S.turn=0;hooks.render()})()');await p.waitForTimeout(300);
  if(w<=600)await p.click('#mnav [data-tab="firms"]');await p.waitForTimeout(200);
  const ti=await p.evaluate(()=>({b:(document.querySelector('[data-b]')||{}).title,mg:(document.querySelector('[data-mg]')||{}).title,um:(document.querySelector('[data-um]')||{}).title,use:(document.querySelector('[data-use]')||{}).title}));
  ok(/дом/.test(ti.b||'')&&/аренд/.test(ti.b)&&/отрасль/.test(ti.b),w+' «+ дом»: '+ti.b);

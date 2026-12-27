@@ -1,5 +1,6 @@
 // Этап 13: адаптер GamePush в собранной версии площадки на поддельном SDK (tests/gp-mock.js). node smoke-gp.cjs [папка снимков]
 // Нужна сборка: SUPABASE_URL=https://stub-project.supabase.co SUPABASE_ANON_KEY=stub BM_TEST=1 PLATFORM=pikabu npx vite build --outDir dist-pikabu-test --emptyOutDir
+const menuClick=require('./menu.cjs');
 const {chromium}=require('playwright-core');const fs=require('fs'),path=require('path'),http=require('http');const {sdkScript}=require('./gp-mock.js');
 const ROOT=path.join(__dirname,'..'),DIST='dist-pikabu-test';const OUT=path.join(__dirname,'shots',process.argv[2]||'after13');fs.mkdirSync(OUT,{recursive:true});
 const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.woff2':'font/woff2'};
@@ -61,14 +62,14 @@ srv.listen(0,async()=>{const url='http://localhost:'+srv.address().port+'/';cons
  {const p=await open({purchases:['NO_ADS']});await menu(p);await startGame(p);await p.waitForTimeout(800);await T(p,'endGame()');await p.waitForTimeout(600);await p.click('#again');await p.waitForTimeout(300);await startGame(p);await p.waitForTimeout(1500);
   ok(count(await log(p),'ads.showFullscreen')===0&&!await p.evaluate(()=>{const e=document.getElementById('adov');return !!e&&!e.hidden}),'с покупкой NO_ADS межстраничной нет даже во второй партии');
   ok(await p.evaluate(()=>localStorage.getItem('bm-noads'))==='1','покупка запомнена локально («bm-noads»)');await p.ctx.close()}
- {const p=await open({});await menu(p);await p.click('#setOptBtn');await p.waitForTimeout(300);
+ {const p=await open({});await menu(p);await menuClick(p,'#setOptBtn');await p.waitForTimeout(300);
   ok(await p.evaluate(()=>{const e=document.getElementById('noAdsBtn');return !!e&&!e.hidden&&e.getBoundingClientRect().width>0}),'кнопка «Убрать рекламу» есть в настройках, когда платежи доступны');await p.screenshot({path:OUT+'/settings-noads.png'});
   await p.click('#noAdsBtn');await p.waitForTimeout(400);let l=await log(p);ok(l.includes('payments.purchase:NO_ADS')&&!l.some(x=>x.startsWith('payments.consume')),'покупка через purchase({tag:"NO_ADS"}), consume не вызывается');
   ok(await p.evaluate(()=>document.getElementById('noAdsBtn').hidden)&&await p.evaluate(()=>localStorage.getItem('bm-noads'))==='1','после покупки кнопка скрыта, состояние сохранено');
   await p.evaluate(()=>document.getElementById('optX').click());await startGame(p);await p.waitForTimeout(800);await T(p,'endGame()');await p.waitForTimeout(500);await p.click('#again');await p.waitForTimeout(300);await startGame(p);await p.waitForTimeout(1500);
   ok(count(await log(p),'ads.showFullscreen')===0,'после покупки в этой же сессии межстраничная выключена');
   const raw=await p.evaluate(()=>window.__gp.fields.bm);ok(true,'');await p.ctx.close()}
- {const p=await open({cfg:{payments:false}});await menu(p);await p.click('#setOptBtn');await p.waitForTimeout(300);ok(await p.evaluate(()=>document.getElementById('noAdsBtn').hidden),'без платежей платформы кнопки «Убрать рекламу» нет');await p.ctx.close()}
+ {const p=await open({cfg:{payments:false}});await menu(p);await menuClick(p,'#setOptBtn');await p.waitForTimeout(300);ok(await p.evaluate(()=>document.getElementById('noAdsBtn').hidden),'без платежей платформы кнопки «Убрать рекламу» нет');await p.ctx.close()}
 
  /* 5. сохранение «bm»: облако свежее, перенос и запись */
  {const remote=JSON.stringify({v:1,t:Date.now()+100000,d:{'bm-name':'ИзОблака','bm-tokens':null}});const p=await open({fields:{bm:remote}},()=>{localStorage.setItem('bm-name','Локальное');localStorage.setItem('bm-ts','5')});await menu(p);
@@ -93,11 +94,11 @@ srv.listen(0,async()=>{const url='http://localhost:'+srv.address().port+'/';cons
   ok(count(l,'ads.showPreloader')===1&&l.indexOf('player.get:bm')<l.indexOf('ads.showPreloader')&&l.indexOf('ads.showPreloader')<l.indexOf('gameStart'),'прелоадер: один раз, после загрузки сохранения и до gameStart',l);await p.ctx.close()}
  {const p=await open({cfg:{preloader:false}});await menu(p);ok(count(await log(p),'ads.showPreloader')===0,'прелоадер не вызывается, если платформа его не даёт');await p.ctx.close()}
  {const p=await open({purchases:['NO_ADS']});await menu(p);ok(count(await log(p),'ads.showPreloader')===0,'с купленной NO_ADS прелоадер не показывается');
-  await p.click('#setOptBtn');await p.waitForTimeout(300);ok(await p.evaluate(()=>{const k=document.getElementById('noAdsOk'),b=document.getElementById('noAdsBtn');return !k.hidden&&/Реклама отключена/.test(k.innerText)&&b.hidden}),'в настройках вместо кнопки «Реклама отключена»');
+  await menuClick(p,'#setOptBtn');await p.waitForTimeout(300);ok(await p.evaluate(()=>{const k=document.getElementById('noAdsOk'),b=document.getElementById('noAdsBtn');return !k.hidden&&/Реклама отключена/.test(k.innerText)&&b.hidden}),'в настройках вместо кнопки «Реклама отключена»');
   await p.screenshot({path:path.join(OUT,'settings-noads-done.png')});await p.keyboard.press('Escape');await p.ctx.close()}
- {const p=await open({cfg:{hasBroken:true},purchases:['NO_ADS']},null,1280,720);await menu(p);await p.click('#setOptBtn');await p.waitForTimeout(300);ok(await p.evaluate(()=>document.getElementById('noAdsBtn').hidden&&!document.getElementById('noAdsOk').hidden),'покупка из списка игрока тоже отключает рекламу после перезагрузки');await p.ctx.close()}
+ {const p=await open({cfg:{hasBroken:true},purchases:['NO_ADS']},null,1280,720);await menu(p);await menuClick(p,'#setOptBtn');await p.waitForTimeout(300);ok(await p.evaluate(()=>document.getElementById('noAdsBtn').hidden&&!document.getElementById('noAdsOk').hidden),'покупка из списка игрока тоже отключает рекламу после перезагрузки');await p.ctx.close()}
  for(const [w,h] of [[1280,720],[390,844]]){const p=await open({},null,w,h);await menu(p);
-  await p.click('#setOptBtn');await p.waitForTimeout(300);ok(await p.evaluate(()=>{const b=document.getElementById('noAdsBtn');return !b.hidden&&b.getBoundingClientRect().width>0}),'настройки '+w+'x'+h+': кнопка «Убрать рекламу»');
+  await menuClick(p,'#setOptBtn');await p.waitForTimeout(300);ok(await p.evaluate(()=>{const b=document.getElementById('noAdsBtn');return !b.hidden&&b.getBoundingClientRect().width>0}),'настройки '+w+'x'+h+': кнопка «Убрать рекламу»');
   await p.screenshot({path:path.join(OUT,'settings-noads-'+w+'x'+h+'.png')});await p.keyboard.press('Escape');await p.waitForTimeout(200);
   await startGame(p);await p.waitForTimeout(800);await T(p,'endGame()');await p.waitForTimeout(700);
   ok(await p.evaluate(()=>{const b=document.getElementById('noAdsEnd');return !!b&&b.getBoundingClientRect().width>0&&b.getBoundingClientRect().bottom<=innerHeight}),'конец партии '+w+'x'+h+': строка «Убрать рекламу» видна');
