@@ -19,12 +19,12 @@ const botsTxt=n=>n+' '+plural(n,'бот','бота','ботов');
 /* строка стола: кто играет, какой круг, сколько мест можно занять */
 export function tableRow(r){const men=r.men.map(m=>m.n),who=and([...(men.length?men:[(r.humans|0)+' '+plural(r.humans|0,'игрок','игрока','игроков')]),...(r.bots?[botsTxt(r.bots)]:[])]);
  const at=r.started?'Круг '+r.round+(r.rounds?' из '+r.rounds:', до банкротства'):r.seconds_left>0?'Старт через '+r.seconds_left+' с':'Ещё не начали';
- return'<div class="tb"><span class="tbf">'+r.men.slice(0,4).map(m=>isFace(m.a)?facePic(m.a):'').join('')+'</span><span class="tbt"><b>'+esc(who)+'</b><small>'+(r.blitz?'<i class="bz">Блиц</i> ':'')+at+' · '+(r.open_seats|0)+' '+plural(r.open_seats|0,'место','места','мест')+'</small></span><button type="button" class="gold" data-room="'+esc(r.code)+'" data-live="'+(r.started?1:0)+'" aria-label="Сесть за стол: '+esc(who)+'">Сесть</button></div>'}
+ return'<div class="tb"><span class="tbf">'+r.men.slice(0,4).map(m=>isFace(m.a)?facePic(m.a):'').join('')+'</span><span class="tbt"><b>'+esc(who)+'</b><small>'+(r.blitz?'<i class="bz">Блиц</i> ':'')+at+(r.open_seats>0?' · '+r.open_seats+' '+plural(r.open_seats|0,'место','места','мест'):'')+'</small></span>'+(r.open_seats>0?'<button type="button" class="gold" data-room="'+esc(r.code)+'" data-live="'+(r.started?1:0)+'" aria-label="Сесть за стол: '+esc(who)+'">Сесть</button>':'<span class="tbx">'+(r.bots?'Подсесть уже нельзя':'Мест нет')+'</span>')+'</div>'}
 async function draw(){const my=turn;let rows=null,off=false;
  try{const t=netTransport();if(PLATFORM)await t.uid();rows=await t.listTables();const n=await t.onlinePlayers();if(n!==null)NET.hum=true}catch(e){off=true}
  const box=$('tables');if(my!==turn||!box)return;
  if(off||rows===null){if($('onl'))$('onl').hidden=true;box.innerHTML='<p class="hint">'+NET_OFF+'. Попробуйте чуть позже.</p>';return}
- const html=rows.length?rows.map(tableRow).join(''):'<div class="tb0"><b>Сейчас никто не играет</b><p class="hint">Откройте свой стол: партия с ботами начнётся сразу, а люди смогут подсесть вместо них.</p></div>';
+ const html=rows.length?rows.map(tableRow).join('')+(rows.some(r=>r.open_seats>0)?'':'<p class="hint tbh">Подсесть вместо бота можно в первой половине партии. Откройте свой стол, и люди смогут сесть к вам.</p>'):'<div class="tb0"><b>Сейчас никто не играет</b><p class="hint">Откройте свой стол: партия с ботами начнётся сразу, а люди смогут подсесть вместо них.</p></div>';
  /* перерисовка только при изменениях: список не дёргается под пальцем */
  if(box.dataset.h===html)return;box.dataset.h=html;box.innerHTML=html;
  box.querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>pickTable(b.dataset.room,b))}

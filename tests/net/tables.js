@@ -33,7 +33,8 @@ let bad=0;const ok=(c,m,x)=>{console.log((c?'ОК ':'СБОЙ ')+m+(c?'':' '+JSO
   await B.click('#homeBtn');await B.click('#askYes');ok(await wait(A,'S.ps[1].bot',5000)&&await T(A,"S.log.some(t=>/вышел из партии/.test(t))"),'ушёл: место сразу у бота');await T(A,calm);await A.waitForTimeout(400);
   ok(await T(A,'NET.seats.tb.o')===2,'место снова открыто',await T(A,'NET.seats.tb'));
   /* вторая половина партии: стола в списке нет */
-  await T(A,'S.round=7;render();netPublish();0');await A.waitForTimeout(500);await B.click('#tablesBtn');await B.waitForSelector('.tb0');ok(true,'вторая половина партии: стол из списка ушёл');
+  await T(A,'S.round=7;render();netPublish();0');await A.waitForTimeout(500);await B.click('#tablesBtn');await B.waitForSelector('.tbx');const cl=await text(B);ok(/Круг 7 из 12/.test(cl)&&/Подсесть уже нельзя/.test(cl)&&!await B.$('[data-room]')&&await B.$('.tbh'),'вторая половина партии: стол виден, сесть нельзя',cl);await B.screenshot({path:OUT+'/closed.png'});
+  await T(A,'S.over=true;netPublish();0');await B.waitForSelector('.tb0',{timeout:9000});ok(true,'партия кончилась: стола в списке нет');await T(A,'S.over=false;0');
   await T(A,calm);await A.waitForTimeout(500);await w.ctx.close()}
 
  {const w=await world(null,{BM_TURN_SECONDS:1,BM_TURN_EXTRA:1}),A=await w.open(),B=await w.open();

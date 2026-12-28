@@ -83,11 +83,11 @@ function fakeLib(state){const calls={signIn:0,inserts:[],updates:[]};
  const q=(table)=>{const o={_f:[]};const chain=()=>o;
   o.insert=async row=>{calls.inserts.push([table,row]);return{error:null}};
   o.update=p=>{calls.updates.push([table,p]);return{eq:async()=>({error:null})}};
-  o.select=()=>o;o.eq=()=>o;o.gt=()=>o;o.order=()=>o;o.limit=()=>{o._top=true;return o};o.maybeSingle=async()=>({data:state.room||null,error:null});
+  o.select=()=>o;o.eq=(...a)=>{(calls.eq||(calls.eq=[])).push(a);return o};o.gt=()=>o;o.order=()=>o;o.limit=()=>{o._top=true;return o};o.maybeSingle=async()=>({data:state.room||null,error:null});
   o.then=(res,rej)=>{const d=o._top?(state.top||[]):(state.rows||[]);o._top=false;return Promise.resolve({data:d,error:null}).then(res,rej)};return o};
  const chans=[];
  const client={auth:{getSession:async()=>({data:{session:state.session||null}}),signInAnonymously:async()=>{calls.signIn++;state.session={user:{id:'uid-'+calls.signIn}};return{data:{user:state.session.user},error:null}}},
-  from:q,channel:()=>{const c={on(){return c},subscribe(){return c}};chans.push(c);return c},removeChannel(){}};
+  from:q,rpc:async n=>state.rpc&&state.rpc[n]?{data:state.rpc[n],error:null}:{data:null,error:{message:'нет функции'}},channel:()=>{const c={on(){return c},subscribe(){return c}};chans.push(c);return c},removeChannel(){}};
  return{calls,lib:async()=>({createClient:()=>client})}}
 await t('Supabase: анонимный вход при отсутствии сеанса и повторное использование сеанса',async()=>{
  const st={};const f=fakeLib(st);const s=SupabaseTransport({SUPABASE_URL:'u',SUPABASE_ANON_KEY:'k'},{lib:f.lib});const u=await s.uid();assert.equal(u,'uid-1');assert.equal(await s.uid(),'uid-1');assert.equal(f.calls.signIn,1);
@@ -101,6 +101,12 @@ await t('Supabase: просьба сесть и уход без места пи�
  const f=fakeLib({});const s=SupabaseTransport({SUPABASE_URL:'u',SUPABASE_ANON_KEY:'k'},{lib:f.lib});
  await s.send('AB23',null,{t:'sit',pid:1});await s.send('AB23',undefined,{t:'leave'});await s.send('AB23',2,{t:'buy'});
  assert.deepEqual(f.calls.inserts.filter(x=>x[0]==='moves').map(x=>x[1].seat),[0,0,2])});
+await t('Supabase: к списку столов добавлены идущие без входа, законченные и повторы отброшены',async()=>{
+ const seats=(o,n)=>({list:[{name:n,avatar:2},null,{name:'Ушёл',rep:true}],tb:{o,b:3,r:11,l:12,z:false}});
+ const st={rpc:{list_tables:[{code:'OPEN',started:true,men:[{n:'А',a:1}],bots:1,open_seats:1,round:1,rounds:12,blitz:false,seconds_left:0}]},top:[{code:'LATE',seats:seats(0,'GREG'),over:null},{code:'DONE',seats:seats(0,'Б'),over:true},{code:'OPEN',seats:seats(0,'А'),over:null},{code:'FREE',seats:seats(2,'В'),over:null},{code:'BAD1',seats:{},over:null}]};
+ const f=fakeLib(st);const s=SupabaseTransport({SUPABASE_URL:'u',SUPABASE_ANON_KEY:'k'},{lib:f.lib});const L=await s.listTables();
+ assert.deepEqual(L.map(x=>x.code),['OPEN','LATE']);assert.deepEqual(L[1],{code:'LATE',started:true,men:[{n:'GREG',a:2}],bots:3,open_seats:0,round:11,rounds:12,blitz:false,seconds_left:0});
+ assert.ok(f.calls.eq.some(a=>a[0]==='is_public'&&a[1]===true))});
 await t('Supabase: ведущий получает uid из строки хода, а не из action; старые ходы пропускаются',async()=>{
  const st={top:[{id:5}],rows:[]};const f=fakeLib(st);const s=SupabaseTransport({SUPABASE_URL:'u',SUPABASE_ANON_KEY:'k'},{lib:f.lib});
  const got=[];await s.listen('AB23',{move:(a,uid)=>got.push([a.t,uid]),room(){},status(){},ver:()=>0});

@@ -19,5 +19,7 @@ body .home .hgrid #resume#resume.resume[hidden]{display:none}
 .tbt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;line-height:1.25}.tbt b{font-size:15px;overflow-wrap:anywhere}.tbt small{font-size:12.5px;color:var(--soft)}
 .tbt .bz{font-style:normal;padding:0 6px;border:1px solid var(--gold);border-radius:6px;color:var(--gold);font-size:11px}
 #netbody .tb button.gold{flex:none;width:auto;margin:0;min-height:44px;padding:6px 16px}
+/* стол виден, но сесть нельзя */
+.tbx{flex:none;max-width:92px;font-size:12.5px;line-height:1.25;text-align:right;color:var(--soft)}#tables .tbh{margin:10px 0 0}
 .tb0{padding:14px 0;text-align:center}.tb0 b{font-size:17px}
 #netbody #tablesOwn,#netbody #netRet{width:100%;margin-top:8px}

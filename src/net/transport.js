@@ -35,11 +35,11 @@ export function LocalTransport(opts){opts=opts||{};let ch=null,h=null,code='';
    if(!r||!r.is_public||r.started||!(r.free_seats>0)||Date.now()-r.t>45000)continue;
    out.push({code:r.code,humans:r.humans|0,free_seats:r.free_seats|0,seconds_left:Math.max(0,Math.ceil((((r.seats&&r.seats.deadline)||0)-Date.now())/1000)),t:r.t})}
    return out.sort((a,b)=>a.free_seats-b.free_seats||b.t-a.t).slice(0,10).map(({t,...x})=>x)},
-  /* столы: те же условия, что в list_tables (sql/tables.sql) */
+  /* столы: те же условия, что в list_tables (sql/tables.sql); следом идущие, куда уже не сесть (open_seats 0), как closedTables ниже */
   async listTables(){const out=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||k.indexOf('bm-room-')!==0)continue;const r=read(k.slice(8)),b=r&&r.seats&&r.seats.tb;
-   if(!r||!r.is_public||!b||!(b.o>0)||Date.now()-r.t>45000)continue;const men=r.seats.list.filter(x=>x&&!x.rep).map(x=>({n:x.name,a:x.avatar|0}));if(!men.length)continue;
+   if(!r||!r.is_public||!b||!(b.o>0)&&!(r.started&&r.state&&!r.state.over)||Date.now()-r.t>45000)continue;const men=r.seats.list.filter(x=>x&&!x.rep).map(x=>({n:x.name,a:x.avatar|0}));if(!men.length)continue;
    out.push({code:r.code,started:!!r.started,men,bots:b.b|0,open_seats:b.o|0,round:b.r|0,rounds:b.l|0,blitz:!!b.z,seconds_left:Math.max(0,Math.ceil(((r.seats.deadline||0)-Date.now())/1000)),t:r.t})}
-   return netClean(out.sort((a,b)=>b.men.length-a.men.length||b.t-a.t).slice(0,20).map(({t,...x})=>x))},
+   return netClean(out.sort((a,b)=>(b.open_seats>0)-(a.open_seats>0)||b.men.length-a.men.length||b.t-a.t).slice(0,20).map(({t,...x})=>x))},
   async onlinePlayers(){let n=0;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||k.indexOf('bm-room-')!==0)continue;const r=read(k.slice(8));if(r&&Date.now()-r.t<=45000)n+=r.humans|0}return n},
   async update(c,patch){open(c);const cur=read(c);if(cur&&cur.host_uid&&cur.host_uid!==myUid()){const e=new Error('not host');e.notHost=true;throw e}const r=Object.assign(cur||{code:c},patch,{t:Date.now()});localStorage.setItem(key(c),JSON.stringify(r));ch.postMessage({k:'room',room:r})},
   async saveState(c,patch){return this.update(c,patch)},
@@ -64,6 +64,10 @@ export function SupabaseTransport(cfg,deps){deps=deps||{};let db=null,ch=null,ti
   let s=(await d.auth.getSession()).data;s=s&&s.session;
   if(!s){const r=await Promise.race([d.auth.signInAnonymously(),new Promise((_,no)=>setTimeout(()=>no(new Error('нет связи')),12000))]);if(r.error||!r.data||!r.data.user)throw new Error('не удалось войти: '+(r.error?r.error.message:'нет сеанса'));myUid=r.data.user.id}else myUid=s.user.id;
   return db=d};
+ /* идущие открытые столы, куда уже не сесть (вторая половина партии или нет мест): list_tables их не отдаёт, читаем строки комнат сами. Комнаты «С друзьями» не is_public и сюда не попадают. Сбой этого запроса список не ломает */
+ const closedTables=async(d,rows)=>{try{const r=await d.from('rooms').select('code,seats,over:state->over').eq('is_public',true).eq('started',true).gt('updated_at',new Date(Date.now()-45000).toISOString()).order('updated_at',{ascending:false}).limit(40);if(r.error)return[];
+  return netClean(r.data||[]).filter(x=>!x.over&&x.seats&&x.seats.tb&&x.seats.tb.o===0&&Array.isArray(x.seats.list)&&!rows.some(y=>y.code===x.code)).map(x=>{const b=x.seats.tb;
+   return{code:x.code,started:true,men:x.seats.list.filter(m=>m&&!m.rep&&typeof m.name==='string').map(m=>({n:m.name.slice(0,18),a:m.avatar|0})),bots:b.b|0,open_seats:0,round:b.r|0,rounds:b.l|0,blitz:b.z===true,seconds_left:0}}).filter(x=>x.men.length)}catch(e){return[]}};
  const must=r=>{if(r.error)throw new Error(r.error.message);return r.data};
  const t={name:'supabase',got:{realtime:0,poll:0},
   async uid(){await client();return myUid},
@@ -77,7 +81,7 @@ export function SupabaseTransport(cfg,deps){deps=deps||{};let db=null,ch=null,ti
   /* null, если функций ещё нет в базе (sql/lobby2.sql не применён): экран прячет блок */
   async listPublicRooms(){try{const d=await client();const r=await d.rpc('list_public_rooms');return r.error?null:r.data||[]}catch(e){return null}},
   /* нет функции list_tables (sql/tables.sql не применён): столы до старта из прежнего списка; нет и его: null */
-  async listTables(){try{const d=await client();const r=await d.rpc('list_tables');if(!r.error)return netClean(r.data||[]);const old=await t.listPublicRooms();
+  async listTables(){try{const d=await client();const r=await d.rpc('list_tables');if(!r.error){const rows=netClean(r.data||[]);return rows.concat(await closedTables(d,rows)).slice(0,20)}const old=await t.listPublicRooms();
    return old&&old.map(x=>({code:x.code,started:false,men:[],humans:x.humans|0,bots:0,open_seats:x.free_seats|0,round:0,rounds:0,blitz:false,seconds_left:x.seconds_left|0}))}catch(e){return null}},
   async onlinePlayers(){try{const d=await client();const r=await d.rpc('online_players');return r.error||typeof r.data!=='number'?null:r.data}catch(e){return null}},
   async saveState(c,patch){return t.update(c,patch)},
